@@ -8,6 +8,7 @@
 :root{--ink:#14213d;--muted:#64748b;--line:#e2e8f0;--brand:#1a4d8f;--brand2:#0f2f5c;--accent:#e8a317;--card:#fff;--bg:#eef3fa}
 @media (prefers-color-scheme:dark){:root{--ink:#e8eefb;--muted:#9fb0cc;--line:#2a3a57;--brand:#6aa6f5;--brand2:#9cc4fb;--accent:#f2b84b;--card:#16233c;--bg:#0c1627}}
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;height:100%}
 body{font-family:'Segoe UI',Tahoma,'Noto Sans Bengali','Nirmala UI',sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;background:var(--card);border-bottom:3px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.08);flex:0 0 auto}
@@ -76,15 +77,7 @@ tbody tr:hover{background:rgba(232,163,23,.14)}
   </nav>
 </header>
 
-<main class="page" id="home">
-  <h1>Temporary Call Audit</h1>
-  <p class="sub">GTPL KCBPL Quality Assurance • একটি অপশন বেছে নিন</p>
-  <div class="cards">
-    <a class="opt" href="#inbound" style="--c:#1a4d8f"><div class="ic">📞</div><b>Inbound</b><span>ইনবাউন্ড কল কোয়ালিটি অডিট ফর্ম (CATV, BB Tech, BB Renewal)</span></a>
-    <a class="opt" href="#outbound" style="--c:#c2410c"><div class="ic">📤</div><b>Outbound</b><span>আউটবাউন্ড (রিটেনশন) কল অডিট ফর্ম</span></a>
-    <a class="opt" href="#data" style="--c:#0f766e"><div class="ic">📊</div><b>View Data</b><span>Google Sheet-এ জমা পড়া অডিট ডেটা দেখুন, খুঁজুন ও ডাউনলোড করুন</span></a>
-  </div>
-</main>
+<main class="page" id="home"></main>
 
 <section class="page" id="inbound" hidden><iframe class="frame" title="Inbound Audit"></iframe></section>
 <section class="page" id="outbound" hidden><iframe class="frame" title="Outbound Audit"></iframe></section>

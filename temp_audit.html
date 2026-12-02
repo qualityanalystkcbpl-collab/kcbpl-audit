@@ -142,6 +142,17 @@ tr.pick{cursor:pointer}
  .box{padding:5px 8px;min-height:28px}
  .sign{margin-top:22px;gap:24px}
 }
+/* মাপার সময়ও print-এর মতোই compact স্টাইল (fit স্ক্রিপ্ট .pf ক্লাস বসায়) */
+.sheet-a4.pf{border-radius:0}
+.sheet-a4.pf .fbh{flex-direction:row;padding-bottom:6px}.sheet-a4.pf .fbinfo{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet-a4.pf .fbh h2{font-size:18px;margin:2px 0 3px}.sheet-a4.pf .fbh img.logo{height:32px}.sheet-a4.pf .fbh .qr svg{width:92px;height:92px}
+.sheet-a4.pf .fbscore{margin:7px 0;gap:8px}.sheet-a4.pf .fbscore div{padding:4px 9px}.sheet-a4.pf .fbscore b{font-size:15px}
+.sheet-a4.pf .fbinfo div{padding:3px 7px}
+.sheet-a4.pf h4{margin:8px 0 4px;font-size:12px}
+.sheet-a4.pf table{font-size:10px}
+.sheet-a4.pf th{padding:3px 6px}.sheet-a4.pf td{padding:calc(2px + var(--ex,0px)) 6px}
+.sheet-a4.pf .box{padding:5px 8px;min-height:28px}
+.sheet-a4.pf .sign{margin-top:22px;gap:24px}
 /* ---- উপরের মেনু: চালু ট্যাব উজ্জ্বল, বাকিগুলো হালকা ---- */
 .nav{gap:10px;padding:6px 4px 12px;align-items:center}
 .nav a[data-p],.nav a.sheet{--a:#1d4ed8;--b:#7c3aed;position:relative;border:2px solid var(--a);border-radius:99px;padding:7px 16px;font-weight:700;color:var(--a);
@@ -3006,9 +3017,9 @@ $('fbp').onclick=function(){window.print()};
 var fitSaved=null;
 function fitFbToOnePage(){
   var el=$('fbs');if(!el||$('fb').hidden)return;
-  var PW=718,PH=1020;   /* A4 (10mm margin): ~190mm × 277mm, 96dpi; সামান্য নিরাপত্তা-ফাঁক সহ */
+  var PW=718,PH=1032;   /* A4 (10mm margin): ~190mm × 277mm, 96dpi; সামান্য নিরাপত্তা-ফাঁক সহ */
   fitSaved={w:el.style.width,z:el.style.zoom,p:el.style.padding,m:el.style.maxWidth,f:el.style.fontSize,l:el.style.lineHeight};
-  el.style.maxWidth='none';el.style.padding='0';el.style.fontSize='10.5px';el.style.lineHeight='1.3';
+  el.classList.add('pf');  el.style.maxWidth='none';el.style.padding='0';el.style.fontSize='10.5px';el.style.lineHeight='1.3';
   /* বাইনারি সার্চ: সবচেয়ে বড় zoom যাতে পুরো শিট A4-এর ১ পেজে ঠিক ভরে যায় (ফন্ট বাড়বে/কমবে পেজ অনুযায়ী) */
   var lo=.35,hi=2.6,z=1;
   for(var n=0;n<16;n++){
@@ -3018,6 +3029,9 @@ function fitFbToOnePage(){
     if(h<=PH)lo=z;else hi=z;
   }
   z=lo;el.style.zoom=z;el.style.width=(PW/z)+'px';
+  /* বাকি ফাঁকা জায়গা টেবিলের সারিতে ভাগ করে দেওয়া, যাতে নিচে বড় খালি বক্স না থাকে */
+  var rowsEl=el.querySelectorAll('tbody tr'),left=(PH-el.getBoundingClientRect().height)/z;
+  if(rowsEl.length&&left>0){el.style.setProperty('--ex',Math.min(left*.85/rowsEl.length/2,7)+'px')}
   /* পেজ ভরাট: উপর থেকে নিচ পর্যন্ত — বাকি জায়গা শেষ কমেন্ট বক্সে যাবে, সই নিচে থাকবে */
   fitSaved.d=el.style.display;fitSaved.fd=el.style.flexDirection;fitSaved.mh=el.style.minHeight;fitSaved.hh=el.style.height;
   var boxes=el.querySelectorAll('.box'),last=boxes[boxes.length-1];
@@ -3030,6 +3044,8 @@ function unfitFb(){
   el.style.width=fitSaved.w;el.style.zoom=fitSaved.z;el.style.padding=fitSaved.p;el.style.maxWidth=fitSaved.m;el.style.fontSize=fitSaved.f;el.style.lineHeight=fitSaved.l;
   el.style.display=fitSaved.d||'';el.style.flexDirection=fitSaved.fd||'';el.style.minHeight=fitSaved.mh||'';el.style.height=fitSaved.hh||'';
   if(fitSaved.lb)fitSaved.lb.style.flex=fitSaved.lf||'';
+  el.style.removeProperty('--ex');
+  el.classList.remove('pf');
   fitSaved=null;
 }
 window.addEventListener('beforeprint',fitFbToOnePage);

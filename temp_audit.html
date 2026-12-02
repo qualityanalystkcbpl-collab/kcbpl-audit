@@ -130,6 +130,7 @@ tr.pick{cursor:pointer}
  body>*{display:none !important}
  body.fbopen>#fb{display:block !important;position:static;padding:0;overflow:visible;background:#fff}
  .fbbar{display:none}
+ body.fbopen>#fb{break-after:avoid;page-break-after:avoid;break-inside:avoid}
  .sheet-a4{max-width:none;padding:0;font-size:10.5px;line-height:1.3;border-radius:0;overflow:hidden}
  .fbh{flex-direction:row;padding-bottom:6px}.fbinfo{grid-template-columns:repeat(3,minmax(0,1fr))}
  .fbh h2{font-size:18px;margin:2px 0 3px}.fbh img.logo{height:32px}.fbh .qr svg{width:92px;height:92px}
@@ -3005,7 +3006,7 @@ $('fbp').onclick=function(){window.print()};
 var fitSaved=null;
 function fitFbToOnePage(){
   var el=$('fbs');if(!el||$('fb').hidden)return;
-  var PW=718,PH=1030;   /* A4 (10mm margin): ~190mm × 277mm, 96dpi; সামান্য নিরাপত্তা-ফাঁক সহ */
+  var PW=718,PH=1020;   /* A4 (10mm margin): ~190mm × 277mm, 96dpi; সামান্য নিরাপত্তা-ফাঁক সহ */
   fitSaved={w:el.style.width,z:el.style.zoom,p:el.style.padding,m:el.style.maxWidth,f:el.style.fontSize,l:el.style.lineHeight};
   el.style.maxWidth='none';el.style.padding='0';el.style.fontSize='10.5px';el.style.lineHeight='1.3';
   var z=1;
@@ -3015,10 +3016,18 @@ function fitFbToOnePage(){
     if(h<=PH)break;
     z=Math.max(.35,z*PH/h*.98);
   }
+  /* পেজ ভরাট: উপর থেকে নিচ পর্যন্ত — বাকি জায়গা শেষ কমেন্ট বক্সে যাবে, সই নিচে থাকবে */
+  fitSaved.d=el.style.display;fitSaved.fd=el.style.flexDirection;fitSaved.mh=el.style.minHeight;fitSaved.hh=el.style.height;
+  var boxes=el.querySelectorAll('.box'),last=boxes[boxes.length-1];
+  el.style.display='flex';el.style.flexDirection='column';
+  el.style.height=(PH/z)+'px';el.style.minHeight=(PH/z)+'px';
+  if(last){fitSaved.lb=last;fitSaved.lf=last.style.flex;last.style.flex='1 1 auto'}
 }
 function unfitFb(){
   var el=$('fbs');if(!el||!fitSaved)return;
   el.style.width=fitSaved.w;el.style.zoom=fitSaved.z;el.style.padding=fitSaved.p;el.style.maxWidth=fitSaved.m;el.style.fontSize=fitSaved.f;el.style.lineHeight=fitSaved.l;
+  el.style.display=fitSaved.d||'';el.style.flexDirection=fitSaved.fd||'';el.style.minHeight=fitSaved.mh||'';el.style.height=fitSaved.hh||'';
+  if(fitSaved.lb)fitSaved.lb.style.flex=fitSaved.lf||'';
   fitSaved=null;
 }
 window.addEventListener('beforeprint',fitFbToOnePage);

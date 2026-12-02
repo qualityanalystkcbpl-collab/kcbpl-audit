@@ -3009,13 +3009,15 @@ function fitFbToOnePage(){
   var PW=718,PH=1020;   /* A4 (10mm margin): ~190mm × 277mm, 96dpi; সামান্য নিরাপত্তা-ফাঁক সহ */
   fitSaved={w:el.style.width,z:el.style.zoom,p:el.style.padding,m:el.style.maxWidth,f:el.style.fontSize,l:el.style.lineHeight};
   el.style.maxWidth='none';el.style.padding='0';el.style.fontSize='10.5px';el.style.lineHeight='1.3';
-  var z=1;
-  for(var n=0;n<8;n++){
+  /* বাইনারি সার্চ: সবচেয়ে বড় zoom যাতে পুরো শিট A4-এর ১ পেজে ঠিক ভরে যায় (ফন্ট বাড়বে/কমবে পেজ অনুযায়ী) */
+  var lo=.35,hi=2.6,z=1;
+  for(var n=0;n<16;n++){
+    z=(lo+hi)/2;
     el.style.zoom=z;el.style.width=(PW/z)+'px';
     var h=el.getBoundingClientRect().height;
-    if(h<=PH)break;
-    z=Math.max(.35,z*PH/h*.98);
+    if(h<=PH)lo=z;else hi=z;
   }
+  z=lo;el.style.zoom=z;el.style.width=(PW/z)+'px';
   /* পেজ ভরাট: উপর থেকে নিচ পর্যন্ত — বাকি জায়গা শেষ কমেন্ট বক্সে যাবে, সই নিচে থাকবে */
   fitSaved.d=el.style.display;fitSaved.fd=el.style.flexDirection;fitSaved.mh=el.style.minHeight;fitSaved.hh=el.style.height;
   var boxes=el.querySelectorAll('.box'),last=boxes[boxes.length-1];

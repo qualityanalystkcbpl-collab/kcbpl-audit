@@ -2145,13 +2145,21 @@ function loadAudio(){
             timerDisplay.innerText = "00:00";
         }
         updateTimerState(0);   // রঙ ও বার্তা আবার স্বাভাবিক
-        startAuditTimer(); // আবার ফ্রেশ গণনা শুরু করবে
+        timerInterval = null;  // পরের Emp ID দিলে আবার শুরু হবে
+    }
+
+    // সঠিক Emp ID দিয়ে নাম এলে টাইমার শুরু; Emp ID পুরো মুছলে আবার 00:00
+    function syncAuditTimer() {
+        const id = document.getElementById('empIdInput'), nm = document.getElementById('empNameInput');
+        if (!id || !nm) return;
+        if (!id.value.trim()) { if (timerInterval) resetAuditTimer(); }
+        else if (nm.value.trim() && !timerInterval) startAuditTimer();
     }
 
     // পেজ লোড হওয়ার সাথে সাথে ঘড়ি ও টাইমার চালু করা
     setInterval(updateClock, 1000);
     updateClock();
-    startAuditTimer();
+    setInterval(syncAuditTimer, 300);   // নাম অটো বসে, তাই হালকা চেক
 
     document.addEventListener('change', calculateLiveScore);
     // পেজ খোলার সাথে সাথেই ডিফল্ট (সর্বোচ্চ) নম্বর অনুযায়ী স্কোর ১০০ দেখানো

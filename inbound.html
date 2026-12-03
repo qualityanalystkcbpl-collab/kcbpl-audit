@@ -3131,9 +3131,30 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
 .xq-box{margin:6px 0 10px;padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:700;line-height:1.6}
 .xq-box:empty{display:none}
 #dupWarn{background:#fee2e2;border:1px solid #ef4444;color:#991b1b}
-#empHistory{background:#eef2ff;border:1px solid #c7d2fe;color:#1e1b4b}
-.xq-sc{display:inline-block;margin:2px 4px 2px 0;padding:1px 9px;border-radius:999px;background:#4f46e5;color:#fff}
-.xq-sc.f{background:#dc2626}
+#empHistory{display:flex;flex-wrap:nowrap;overflow:hidden;align-items:center;gap:5px;padding:6px 10px;font-size:10.5px;color:#fff;border:0;background:linear-gradient(110deg,#4f46e5,#9333ea,#db2777,#f97316);background-size:250% 100%;box-shadow:0 4px 14px rgba(147,51,234,.35)}
+#empHistory:empty{display:none}
+#empHistory.drop{animation:xqDrop 1.1s cubic-bezier(.22,1,.36,1) both,xqFlow 8s ease-in-out infinite alternate}
+.xq-title{flex-shrink:0;white-space:nowrap;margin-right:3px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.xq-sc{display:inline-block;padding:0 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.7;color:#fff;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#empHistory.drop .xq-sc,#empHistory.drop .xq-trend{animation:xqDrop .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * .15s + .35s)}
+.xq-sc.g{background:#059669}.xq-sc.b{background:#2563eb}.xq-sc.o{background:#d97706}.xq-sc.f{background:#dc2626}
+.xq-sc.t{background:linear-gradient(135deg,#fde047,#f59e0b);color:#3b0764;box-shadow:0 0 9px rgba(253,224,71,.9)}
+.xq-view{flex:1 1 0;width:0;min-width:0;overflow:hidden;padding:2px 0;contain:inline-size}
+#empHistory{min-width:0;max-width:100%;contain:inline-size}
+.xq-track{display:flex;width:max-content}
+.xq-group{display:flex;align-items:center;gap:5px;padding:0 3px}
+.xq-view.run .xq-track{animation:xqRun linear infinite}
+.xq-view.run:hover .xq-track{animation-play-state:paused}
+.xq-view.run .xq-group{padding-right:30px}
+#empHistory.drop .xq-view.run .xq-sc{animation:none}
+.xq-new{font-size:9px;font-weight:800;color:#fff;white-space:nowrap}
+@keyframes xqRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.xq-trend{flex-shrink:0;white-space:nowrap;display:inline-block;padding:0 8px;border-radius:999px;background:#fff;font-size:10px;font-weight:800;line-height:1.8;color:#475569}
+.xq-trend.up{color:#047857}.xq-trend.down{color:#b91c1c}
+@keyframes xqDrop{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes xqFlow{from{background-position:0 0}to{background-position:100% 0}}
+@media (max-width:600px){#empHistory .xq-title{flex-basis:100%}#empHistory{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.xq-view{overflow-x:auto!important}.xq-view.run .xq-track{animation:none}#empHistory.drop,#empHistory.drop .xq-sc,#empHistory.drop .xq-trend{animation:none}}
 #remBtn{background:linear-gradient(135deg,#f97316,#db2777);color:#fff;border:0;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
 #remModal{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,5,30,.65)}
 #remModal.show{display:flex}
@@ -3198,27 +3219,49 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
 
     function showDup() { var d = findDup(); warn.textContent = d ? '⚠️ ডুপ্লিকেট কল! ' + dupText(d) : ''; }
     function scores(list, empty) {
-        if (!list.length) return '🕘 আগের স্কোর: ' + empty;
-        var html = '🕘 শেষ ' + list.length + 'টি স্কোর (নতুনটি আগে): ' + list.map(function (r) {
-            return '<span class="xq-sc' + (r.fatal ? ' f' : '') + '" title="' + esc(r.when) + '">' + esc(r.score) + (r.fatal ? ' FATAL' : '') + '</span>';
-        }).join('');
+        if (!list.length) return '<span class="xq-title">🕘 Previous Score: ' + empty + '</span>';
+        var old = list.slice(0, 16).reverse(), last = old.length - 1;   // পুরনো আগে, নতুনটি শেষে
+        var html = '<span class="xq-title">🏆 Last ' + old.length + (old.length > 1 ? ' Scores' : ' Score') + ' (Newest Last):</span><div class="xq-view"><div class="xq-track"><div class="xq-group">' + old.map(function (r, i) {
+            var n = parseFloat(r.score), fatal = r.fatal || n === 0;
+            var cls = fatal ? 'f' : (n > 95 ? 't' : (n >= 90 ? 'g' : (n >= 80 ? 'b' : 'o')));
+            return (i === last && last ? '<span class="xq-new">NEW ➜</span>' : '') + '<span class="xq-sc ' + cls + '" style="--i:' + Math.min(i, 6) + '" title="' + esc(r.when) + '">' + esc(r.score) + (r.fatal ? ' FATAL' : '') + '</span>';
+        }).join('') + '</div></div></div>';
         if (list.length > 1) {
             var d = Math.round((parseFloat(list[0].score) - parseFloat(list[1].score)) * 100) / 100;
-            if (!isNaN(d)) html += d > 0 ? ' ▲ +' + d : (d < 0 ? ' ▼ ' + d : ' ▬ সমান');
+            if (!isNaN(d)) html += '<span class="xq-trend ' + (d > 0 ? 'up' : (d < 0 ? 'down' : '')) + '" style="--i:7">' + (d > 0 ? '▲ Up +' + d : (d < 0 ? '▼ Down ' + d : '▬ Same')) + '</span>';
         }
         return html;
+    }
+    function run() {
+        // ৬টির বেশি স্কোর বা জায়গায় না ধরলে ধীরে ধীরে স্ক্রোল করবে
+        var view = hist.querySelector('.xq-view');
+        if (!view) return;
+        var track = view.firstChild, group = track.firstChild;
+        if (group.querySelectorAll('.xq-sc').length <= 6 && group.offsetWidth <= view.clientWidth) return;
+        view.classList.add('run');
+        var one = group.innerHTML, times = Math.max(1, Math.ceil(view.clientWidth / group.offsetWidth));
+        group.innerHTML = new Array(times + 1).join(one);
+        track.appendChild(group.cloneNode(true)).setAttribute('aria-hidden', 'true');
+        track.style.animationDuration = (group.offsetWidth / 25) + 's';   // 25 = প্রতি সেকেন্ডে পিক্সেল (কমালে আরও ধীর)
     }
     function showHistory() {
         var emp = norm($('empIdInput').value), html = '';
         if (emp && $('empNameInput').value && HISTORY_API_URL) {
             var c = remote(emp, '');
-            if (c.res) html = scores(c.res.history, 'এই এজেন্টের কোনো অডিট Raw Data-তে নেই');
-            else html = c.error ? '⚠ Raw Data থেকে আনা যায়নি: ' + esc(c.error) : '⏳ Raw Data থেকে আগের স্কোর আনা হচ্ছে...';
+            if (c.res) html = scores(c.res.history, 'No audit found for this agent in Raw Data');
+            else html = c.error ? '⚠ Could not load Raw Data: ' + esc(c.error) : '⏳ Loading previous scores...';
         } else if (emp && $('empNameInput').value) {
-            var list = load().filter(function (r) { return r.emp === emp; }).slice(-5).reverse();
-            html = scores(list, 'এই কম্পিউটার থেকে এই এজেন্টের কোনো অডিট এখনো সেভ হয়নি');
+            var list = load().filter(function (r) { return r.emp === emp; }).slice(-16).reverse();
+            html = scores(list, 'No audit saved for this agent on this computer yet');
         }
-        if (hist.innerHTML !== html) hist.innerHTML = html;
+        if (hist.xqHtml !== html) {   // লেখা বদলালে তবেই অ্যানিমেশন আবার চলবে
+            hist.xqHtml = html;
+            hist.classList.remove('drop');
+            hist.innerHTML = html;
+            run();
+            void hist.offsetWidth;
+            if (html) hist.classList.add('drop');
+        }
     }
     ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, function () { showDup(); showHistory(); }); });
     form.addEventListener('reset', function () { setTimeout(function () { showDup(); showHistory(); }, 50); });

@@ -3157,12 +3157,33 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
 <script>
 (function () {
     var CALLS = 'gtpl_audit_history';
+    // 👇 Raw Data থেকে ইতিহাস টানতে: History_Code.gs Deploy করে তার …/exec URL ও একই Key এখানে বসান
+    var HISTORY_API_URL = 'https://script.google.com/macros/s/AKfycbzp1pVYjY9UQ305IhbyIhJ_SEtHOCEqftBXtA5a--pcN4UCqHj2OHQFB8QXLB08zvYA/exec';
+    var HISTORY_API_KEY = 'BARSHA';
+    var cache = {};
+    function remote(emp, callId) {
+        var k = emp + '|' + callId, c = cache[k];
+        if (c && (c.pending || Date.now() - c.at < 60000)) return c;
+        c = cache[k] = { pending: true, res: c && c.res };
+        fetch(HISTORY_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: HISTORY_API_KEY, emp: emp, callId: callId }) })
+            .then(function (r) { return r.json(); })
+            .then(function (r) { if (!r.ok) throw new Error(r.error); c.res = r; c.error = ''; })
+            .catch(function (e) { c.error = e.message || 'error'; })
+            .then(function () { c.pending = false; c.at = Date.now(); showDup(); showHistory(); });
+        return c;
+    }
     function $(id) { return document.getElementById(id); }
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, ' '); }
     function load() { try { return JSON.parse(localStorage.getItem(CALLS)) || []; } catch (e) { return []; } }
     function callKey() { return norm($('callIdInput').value || $('callLinkInput').value); }
-    function findDup() { var k = callKey(); return k ? load().filter(function (r) { return r.key === k; }).pop() : null; }
+    function findDup() {
+        var k = callKey();
+        if (!k) return null;
+        var local = load().filter(function (r) { return r.key === k; }).pop();
+        if (HISTORY_API_URL) { var c = remote('', k); if (c.res && c.res.dup) return c.res.dup; }
+        return local || null;
+    }
     function dupText(d) { return 'এই কলটি আগেই অডিট করা হয়েছে — ' + d.when + ' · ' + d.name + ' (' + d.emp + ') · স্কোর ' + d.score; }
 
     function box(id, after) {
@@ -3176,17 +3197,26 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
     warn.setAttribute('role', 'alert');
 
     function showDup() { var d = findDup(); warn.textContent = d ? '⚠️ ডুপ্লিকেট কল! ' + dupText(d) : ''; }
+    function scores(list, empty) {
+        if (!list.length) return '🕘 আগের স্কোর: ' + empty;
+        var html = '🕘 শেষ ' + list.length + 'টি স্কোর (নতুনটি আগে): ' + list.map(function (r) {
+            return '<span class="xq-sc' + (r.fatal ? ' f' : '') + '" title="' + esc(r.when) + '">' + esc(r.score) + (r.fatal ? ' FATAL' : '') + '</span>';
+        }).join('');
+        if (list.length > 1) {
+            var d = Math.round((parseFloat(list[0].score) - parseFloat(list[1].score)) * 100) / 100;
+            if (!isNaN(d)) html += d > 0 ? ' ▲ +' + d : (d < 0 ? ' ▼ ' + d : ' ▬ সমান');
+        }
+        return html;
+    }
     function showHistory() {
         var emp = norm($('empIdInput').value), html = '';
-        if (emp && $('empNameInput').value) {
+        if (emp && $('empNameInput').value && HISTORY_API_URL) {
+            var c = remote(emp, '');
+            if (c.res) html = scores(c.res.history, 'এই এজেন্টের কোনো অডিট Raw Data-তে নেই');
+            else html = c.error ? '⚠ Raw Data থেকে আনা যায়নি: ' + esc(c.error) : '⏳ Raw Data থেকে আগের স্কোর আনা হচ্ছে...';
+        } else if (emp && $('empNameInput').value) {
             var list = load().filter(function (r) { return r.emp === emp; }).slice(-5).reverse();
-            if (!list.length) html = '🕘 আগের স্কোর: এই কম্পিউটার থেকে এই এজেন্টের কোনো অডিট এখনো সেভ হয়নি';
-            else {
-                html = '🕘 শেষ ' + list.length + 'টি স্কোর (নতুনটি আগে): ' + list.map(function (r) {
-                    return '<span class="xq-sc' + (r.fatal ? ' f' : '') + '" title="' + esc(r.when) + '">' + esc(r.score) + (r.fatal ? ' FATAL' : '') + '</span>';
-                }).join('');
-                if (list.length > 1) { var d = list[0].score - list[1].score; html += d > 0 ? ' ▲ +' + d : (d < 0 ? ' ▼ ' + d : ' ▬ সমান'); }
-            }
+            html = scores(list, 'এই কম্পিউটার থেকে এই এজেন্টের কোনো অডিট এখনো সেভ হয়নি');
         }
         if (hist.innerHTML !== html) hist.innerHTML = html;
     }
@@ -3209,6 +3239,7 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
         };
     };
     window.saveAudit = function (rec) {
+        cache = {};
         var all = load(); all.push(rec);
         try { localStorage.setItem(CALLS, JSON.stringify(all.slice(-3000))); } catch (e) {}
     };

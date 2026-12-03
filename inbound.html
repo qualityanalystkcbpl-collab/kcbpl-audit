@@ -2424,6 +2424,7 @@ function loadAudio(){
                 calculateLiveScore();
                 // ⏳ সফলভাবে সেভ হওয়ার পর টাইমার রিসেট করা হলো
                 resetAuditTimer();
+                scrollToTop();   // সাবমিটের পর অটোমেটিক Back to Top
             } else {
                 alert('Error: Data could not be saved.');
             }
@@ -2436,6 +2437,7 @@ function loadAudio(){
             calculateLiveScore();
             // ⏳ ক্যাচ ব্লকেও টাইমার রিসেট নিশ্চিত করা হলো
             resetAuditTimer();
+            scrollToTop();   // সাবমিটের পর অটোমেটিক Back to Top
         })
         .finally(() => {
             submitBtn.innerText = "Submit Audit Report / অডিট রিপোর্ট জমা দিন";

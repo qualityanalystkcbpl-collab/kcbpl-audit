@@ -3044,5 +3044,63 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
     sync();
 })();
 </script>
+<!-- 📌 স্ক্রোল করলে একদম উপরে ১ লাইনের ছোট স্ট্যাটস বার -->
+<div id="miniStatsBar" aria-hidden="true"><div class="msb-in" id="msbIn"></div></div>
+<style>
+#miniStatsBar{position:fixed;top:0;left:0;right:0;z-index:99990;padding:4px 8px;background:rgba(20,10,48,.96);box-shadow:0 3px 12px rgba(0,0,0,.35);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;transform:translateY(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+#miniStatsBar::-webkit-scrollbar{display:none}
+#miniStatsBar.show{transform:translateY(0);visibility:visible}
+#miniStatsBar .msb-in{display:flex;flex-wrap:nowrap;gap:5px;width:max-content;margin:0 auto;font-size:12px}
+#miniStatsBar .msb-chip{white-space:nowrap;color:#fff;border-radius:999px;padding:.25em .75em;font-size:1em;font-weight:600;line-height:1.5}
+#miniStatsBar .msb-chip b{font-weight:800;font-size:1.08em}
+#miniStatsBar .msb-prog{background:#2a2158;border:1px solid rgba(255,255,255,.25)}
+</style>
+<script>
+(function () {
+    var bar = document.getElementById('miniStatsBar'), inner = document.getElementById('msbIn');
+    function txt(el) { return el ? el.textContent.trim() : ''; }
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function chip(bg, cls, html) { return '<span class="msb-chip ' + cls + '"' + (bg ? ' style="background:' + bg + '"' : '') + '>' + html + '</span>'; }
+    function fit() {
+        // সব লেখা ১ লাইনে ধরানোর জন্য সাইজ নিজে থেকে ছোট হয় (সর্বনিম্ন 8px, তারপর পাশে সোয়াইপ)
+        var fs = 12;
+        inner.style.fontSize = fs + 'px';
+        while (inner.offsetWidth > bar.clientWidth - 16 && fs > 8) { fs -= 0.25; inner.style.fontSize = fs + 'px'; }
+    }
+    function build() {
+        var html = '';
+        [['.sc-today', 'আজ', 'stToday'], ['.sc-yest', 'গতকাল', 'stYest'], ['.sc-week', '', 'stWeek'], ['.sc-month', 'এই মাসে', 'stMonth']].forEach(function (c) {
+            var card = document.querySelector('#statsBox ' + c[0]);
+            if (!card) return;
+            var label = c[1] || txt(card.querySelector('.sc-title')).replace(' মোট', '');
+            html += chip(getComputedStyle(card).backgroundImage.replace(/"/g, "'"), '', label + ': <b>' + esc(txt(document.getElementById(c[2]))) + '</b>');
+        });
+        html += chip('', 'msb-prog', 'অগ্রগতি: <b>' + esc(txt(document.getElementById('stPct'))) + '</b>');
+        document.querySelectorAll('#secRow .sec-card').forEach(function (card) {
+            var n = card.querySelectorAll('.sec-mini-n');
+            html += chip(card.querySelector('.sec-head').style.backgroundImage.replace(/"/g, "'"), '',
+                esc(txt(card.querySelector('.sec-ico')) + ' ' + txt(card.querySelector('.sec-name'))) +
+                ' T:<b>' + esc(txt(n[0])) + '</b> C:<b>' + esc(txt(n[1])) + '</b> R:<b>' + esc(txt(n[2])) + '</b>');
+        });
+        inner.innerHTML = html;
+        fit();
+    }
+    function toggle() {
+        // উপরের বড় কার্ডগুলো স্ক্রিনের বাইরে চলে গেলে ছোট বার দেখাবে
+        var row = document.getElementById('secRow');
+        if (!row || !row.offsetHeight) row = document.getElementById('statsBox');
+        bar.classList.toggle('show', !!row && row.getBoundingClientRect().bottom < 10);
+    }
+    var obs = new MutationObserver(function () { build(); toggle(); });
+    ['statsBox', 'secRow'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) obs.observe(el, { childList: true, subtree: true, characterData: true });
+    });
+    window.addEventListener('scroll', toggle, { passive: true });
+    window.addEventListener('resize', function () { fit(); toggle(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    build(); toggle();
+})();
+</script>
 </body>
 </html>

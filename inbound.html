@@ -3045,27 +3045,41 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
 })();
 </script>
 <!-- 📌 স্ক্রোল করলে একদম উপরে ১ লাইনের ছোট স্ট্যাটস বার -->
-<div id="miniStatsBar" aria-hidden="true"><div class="msb-in" id="msbIn"></div></div>
+<div id="miniStatsBar" aria-hidden="true"><div class="msb-fixed" id="msbFixed"></div><div class="msb-view" id="msbView"><div class="msb-track" id="msbTrack"></div></div></div>
 <style>
-#miniStatsBar{position:fixed;top:0;left:0;right:0;z-index:99990;padding:4px 8px;background:rgba(20,10,48,.96);box-shadow:0 3px 12px rgba(0,0,0,.35);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;transform:translateY(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s}
-#miniStatsBar::-webkit-scrollbar{display:none}
+#miniStatsBar{position:fixed;top:0;left:0;right:0;z-index:99990;display:flex;align-items:center;gap:8px;padding:3px 6px;background:rgba(20,10,48,.96);box-shadow:0 3px 12px rgba(0,0,0,.35);font-size:10px;transform:translateY(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s}
 #miniStatsBar.show{transform:translateY(0);visibility:visible}
-#miniStatsBar .msb-in{display:flex;flex-wrap:nowrap;gap:5px;width:max-content;margin:0 auto;font-size:12px}
-#miniStatsBar .msb-chip{white-space:nowrap;color:#fff;border-radius:999px;padding:.25em .75em;font-size:1em;font-weight:600;line-height:1.5}
-#miniStatsBar .msb-chip b{font-weight:800;font-size:1.08em}
-#miniStatsBar .msb-prog{background:#2a2158;border:1px solid rgba(255,255,255,.25)}
+#miniStatsBar .msb-fixed{display:flex;flex-shrink:0;gap:3px;padding-right:8px;border-right:1px solid rgba(255,255,255,.35)}
+#miniStatsBar .msb-view{flex:1;min-width:0;overflow:hidden}
+#miniStatsBar .msb-track{display:flex;width:max-content;animation:msbScroll 30s linear infinite}
+#miniStatsBar .msb-view:hover .msb-track{animation-play-state:paused}
+#miniStatsBar .msb-group{display:flex}
+#miniStatsBar .msb-group .msb-chip{margin-right:24px}
+#miniStatsBar .msb-chip{white-space:nowrap;color:#fff;border-radius:999px;padding:1px 7px;font-weight:600;line-height:1.6}
+#miniStatsBar .msb-chip b{font-weight:800}
+#miniStatsBar .msb-prog{background:#2a2158;border:1px solid rgba(255,255,255,.25);line-height:calc(1.6em - 2px)}
+@keyframes msbScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:800px){#miniStatsBar{flex-direction:column;align-items:stretch;gap:3px;font-size:9px}#miniStatsBar .msb-fixed{justify-content:center;flex-wrap:wrap;border-right:0;padding-right:0}#miniStatsBar .msb-view{flex:none}}
 </style>
 <script>
 (function () {
-    var bar = document.getElementById('miniStatsBar'), inner = document.getElementById('msbIn');
+    var bar = document.getElementById('miniStatsBar'), fixed = document.getElementById('msbFixed'),
+        view = document.getElementById('msbView'), track = document.getElementById('msbTrack'), items = '', last = '';
     function txt(el) { return el ? el.textContent.trim() : ''; }
     function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function chip(bg, cls, html) { return '<span class="msb-chip ' + cls + '"' + (bg ? ' style="background:' + bg + '"' : '') + '>' + html + '</span>'; }
-    function fit() {
-        // সব লেখা ১ লাইনে ধরানোর জন্য সাইজ নিজে থেকে ছোট হয় (সর্বনিম্ন 8px, তারপর পাশে সোয়াইপ)
-        var fs = 12;
-        inner.style.fontSize = fs + 'px';
-        while (inner.offsetWidth > bar.clientWidth - 16 && fs > 8) { fs -= 0.25; inner.style.fontSize = fs + 'px'; }
+    function marquee(force) {
+        // লেখা না বদলালে আবার বানানো হবে না, তাই স্ক্রোলিং মাঝপথে শুরুতে ফিরে যায় না
+        var key = items + '|' + view.clientWidth;
+        if (!force && key === last) return;
+        last = key;
+        if (!items) { track.innerHTML = ''; return; }
+        track.innerHTML = '<div class="msb-group">' + items + '</div>';
+        var one = track.firstChild.offsetWidth;
+        if (!one) return;
+        var group = '<div class="msb-group">' + new Array(Math.ceil(view.clientWidth / one) + 1).join(items) + '</div>';
+        track.innerHTML = group + group;
+        track.style.animationDuration = (track.firstChild.offsetWidth / 50) + 's';   // 50 = প্রতি সেকেন্ডে কত পিক্সেল
     }
     function build() {
         var html = '';
@@ -3076,14 +3090,16 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
             html += chip(getComputedStyle(card).backgroundImage.replace(/"/g, "'"), '', label + ': <b>' + esc(txt(document.getElementById(c[2]))) + '</b>');
         });
         html += chip('', 'msb-prog', 'অগ্রগতি: <b>' + esc(txt(document.getElementById('stPct'))) + '</b>');
+        fixed.innerHTML = html;
+        html = '';
         document.querySelectorAll('#secRow .sec-card').forEach(function (card) {
             var n = card.querySelectorAll('.sec-mini-n');
             html += chip(card.querySelector('.sec-head').style.backgroundImage.replace(/"/g, "'"), '',
                 esc(txt(card.querySelector('.sec-ico')) + ' ' + txt(card.querySelector('.sec-name'))) +
-                ' T:<b>' + esc(txt(n[0])) + '</b> C:<b>' + esc(txt(n[1])) + '</b> R:<b>' + esc(txt(n[2])) + '</b>');
+                ' — Total Target: <b>' + esc(txt(n[0])) + '</b> · Completed: <b>' + esc(txt(n[1])) + '</b> · Remaining: <b>' + esc(txt(n[2])) + '</b>');
         });
-        inner.innerHTML = html;
-        fit();
+        items = html;
+        marquee();
     }
     function toggle() {
         // উপরের বড় কার্ডগুলো স্ক্রিনের বাইরে চলে গেলে ছোট বার দেখাবে
@@ -3097,8 +3113,8 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
         if (el) obs.observe(el, { childList: true, subtree: true, characterData: true });
     });
     window.addEventListener('scroll', toggle, { passive: true });
-    window.addEventListener('resize', function () { fit(); toggle(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener('resize', function () { marquee(); toggle(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { marquee(true); });
     build(); toggle();
 })();
 </script>

@@ -1433,7 +1433,7 @@ function loadAudio(){
         <div class="net-ip-text" id="netIPText">IP: Fetching...</div>
     </div>
     <div class="tracker-box">
-        <div class="tracker-label">LIVE CLOCK</div>
+        <div class="tracker-label" style="white-space:nowrap;letter-spacing:0"><span id="liveDate" style="font-size:11px;color:#fde68a;text-transform:none">&nbsp;</span></div>
         <div id="liveClock" class="tracker-value">00:00:00 AM</div>
         <div id="greetingNote" class="greeting-note" aria-live="off"></div>
     </div>
@@ -2109,6 +2109,11 @@ function loadAudio(){
         hours = hours ? hours : 12; 
         const formattedHours = String(hours).padStart(2, '0');
         
+        const dateDisplay = document.getElementById('liveDate');
+        if (dateDisplay) {
+            dateDisplay.innerText = now.toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + now.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+        }
+
         const clockDisplay = document.getElementById('liveClock');
         if (clockDisplay) {
             clockDisplay.innerText = `${formattedHours}:${minutes}:${seconds} ${ampm}`;

@@ -3405,11 +3405,60 @@ animation:nameFlow 5s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out i
     }).observe(list, { childList: true });
 })();
 </script>
-<!-- বোতাম আগের মতোই, FAIL COUNT বক্স Go to Bottom বোতামের উপরে শেষ হবে -->
+<!-- বোতাম দুটি ছোট করে নিচে পাশাপাশি, আর FAIL COUNT বক্স তাদের উপরে শেষ হবে -->
 <style>
 @media (min-width:993px){
-#failCountBox{max-height:max(120px,calc(100vh - 130px - 215px))!important;box-sizing:border-box}
+#backToTop,#goToBottom{bottom:14px!important;top:auto!important;width:106px!important;height:36px;box-sizing:border-box;padding:0!important;margin:0!important;font-size:11px!important;white-space:nowrap}
+#backToTop{left:20px!important;right:auto!important}
+#goToBottom{left:134px!important;right:auto!important}
+#failCountBox{max-height:calc(100vh - 130px - 66px)!important;box-sizing:border-box}
 }
 </style>
+<!-- 🌸 FAIL COUNT: উপরে স্থির হিসাব + শিরোনাম, চার কোণে আলপনা অ্যানিমেশন -->
+<style>
+#failCountBox.has-fails{display:flex!important;flex-direction:column;overflow:hidden!important;padding:20px 12px 20px!important}
+#failCountBox #failCountHeading{flex-shrink:0;text-align:center}
+#fcSum{flex-shrink:0;margin:0 12px 7px;padding:4px 6px;border-radius:9px;text-align:center;color:#fff;background:linear-gradient(135deg,#be123c,#7c3aed);box-shadow:0 3px 9px rgba(124,58,237,.3)}
+#fcSum .eq{font-size:15px;font-weight:900;white-space:nowrap}
+#fcSum .eq .down{color:#fde047}#fcSum .eq .net{color:#86efac}
+#fcSum .cap{display:block;font-size:9px;font-weight:700;letter-spacing:.3px;opacity:.92}
+#failCountList{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.fc-alpona{position:absolute;width:30px;height:30px;pointer-events:none;overflow:visible}
+.fc-alpona.tl{top:1px;left:1px}.fc-alpona.tr{top:1px;right:1px;transform:scaleX(-1)}
+.fc-alpona.bl{bottom:1px;left:1px;transform:scaleY(-1)}.fc-alpona.br{bottom:1px;right:1px;transform:scale(-1)}
+.fc-alpona .art{transform-origin:0 0;animation:alBreathe 3.2s ease-in-out infinite,alColor 8s linear infinite}
+.fc-alpona .vine{stroke-dasharray:60;animation:alDraw 4s ease-in-out infinite alternate}
+.fc-alpona .dot{animation:alDot 1.8s ease-in-out infinite}
+.fc-alpona .dot:nth-of-type(2){animation-delay:.3s}.fc-alpona .dot:nth-of-type(3){animation-delay:.6s}
+@keyframes alBreathe{0%,100%{transform:scale(.88)}50%{transform:scale(1)}}
+@keyframes alColor{0%,100%{color:#f43f5e}33%{color:#f59e0b}66%{color:#a855f7}}
+@keyframes alDraw{from{stroke-dashoffset:60}30%,to{stroke-dashoffset:0}}
+@keyframes alDot{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fc-alpona .art,.fc-alpona .vine,.fc-alpona .dot{animation:none;color:#f43f5e}}
+</style>
+<script>
+(function () {
+    var box = document.getElementById('failCountBox'), score = document.getElementById('live-score');
+    var sum = document.createElement('div');
+    sum.id = 'fcSum';
+    box.insertBefore(sum, box.firstChild);
+    var art = '<g class="art" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">' +
+        '<path d="M2 15A13 13 0 0 0 15 2"/><path d="M2 8A6 6 0 0 0 8 2"/>' +
+        '<path d="M5 5Q18 7 17 17Q7 18 5 5Z" fill="currentColor" fill-opacity=".25"/>' +
+        '<path class="vine" d="M2 29Q9 24 3 19M29 2Q24 9 19 3"/>' +
+        '<g fill="currentColor" stroke="none"><circle class="dot" cx="21" cy="12" r="1.5"/><circle class="dot" cx="21" cy="21" r="1.8"/><circle class="dot" cx="12" cy="21" r="1.5"/></g></g>';
+    ['tl', 'tr', 'bl', 'br'].forEach(function (c) {
+        box.insertAdjacentHTML('beforeend', '<svg class="fc-alpona ' + c + '" viewBox="0 0 30 30" aria-hidden="true">' + art + '</svg>');
+    });
+    function update() {
+        var total = Number(score.textContent) || 0, down = Math.round((100 - total) * 100) / 100;
+        var fatal = /fatal/i.test(document.getElementById('live-status').textContent);
+        sum.innerHTML = '<div class="eq">100 − <span class="down">' + down + '</span> = <span class="net">' + total + '</span></div><span class="cap">' + (fatal ? 'FATAL (TOTAL SCORE)' : 'MARK DOWN · TOTAL SCORE') + '</span>';
+    }
+    var obs = new MutationObserver(update);
+    [score, document.getElementById('live-status')].forEach(function (el) { obs.observe(el, { childList: true, characterData: true, subtree: true }); });
+    update();
+})();
+</script>
 </body>
 </html>

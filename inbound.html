@@ -821,6 +821,15 @@ function loadAudio(){
             
             <div class="form-inline">
                 <div class="form-group">
+                    <label class="required"><span class="en-label">Associate Emp ID</span><span class="bn-label">প্রতিনিধির এমপ্লয়ী আইডি</span></label>
+                    <input type="text" name="Associate Emp ID" id="empIdInput" autocomplete="off" placeholder="Emp ID লিখুন" required oninput="autoSelectProcess(); onEmpIdInput()">
+                </div>
+                <div class="form-group">
+                    <label class="required"><span class="en-label">Associate Name</span><span class="bn-label">প্রতিনিধির নাম</span></label>
+                    <input type="text" name="Associate Name" id="empNameInput" class="agent-name-locked" readonly tabindex="-1" placeholder="🔒 Emp ID দিলে নাম অটো আসবে" required>
+                    <small id="empHint"></small>
+                </div>
+                <div class="form-group">
                     <label class="required"><span class="en-label">Process</span><span class="bn-label">প্রসেসের ধরন</span></label>
                     <select name="Process" id="processSelect" required onchange="autoSelectTLName()">
                         <option value="">Select Process</option>
@@ -828,15 +837,6 @@ function loadAudio(){
                         <option value="BB RENEWAL">BB RENEWAL</option>
                         <option value="BB TECH SUPPORT">BB TECH SUPPORT</option>
                     </select>
-                </div>
-                <div class="form-group">
-                    <label class="required"><span class="en-label">Associate Emp ID</span><span class="bn-label">প্রতিনিধির এমপ্লয়ী আইডি</span></label>
-                    <input type="text" name="Associate Emp ID" id="empIdInput" autocomplete="off" placeholder="Emp ID লিখুন (যেমন SC1311)" required oninput="onEmpIdInput()">
-                </div>
-                <div class="form-group">
-                    <label class="required"><span class="en-label">Associate Name</span><span class="bn-label">প্রতিনিধির নাম</span></label>
-                    <input type="text" name="Associate Name" id="empNameInput" class="agent-name-locked" readonly tabindex="-1" placeholder="🔒 Emp ID দিলে নাম অটো আসবে" required>
-                    <small id="empHint"></small>
                 </div>
             </div>
 
@@ -1738,6 +1738,20 @@ function loadAudio(){
     }
 
     // Emp ID ম্যানুয়ালি লিখতে হবে → মিললে নাম অটো বসবে (নাম এডিট করা যাবে না)
+    // Emp ID যে প্রসেসের তালিকায় আছে সেই Process অটো সিলেক্ট হবে (একাধিক প্রসেসে থাকলে নিজে বাছতে হবে)
+    function autoSelectProcess() {
+        const sel = document.getElementById('processSelect');
+        const val = document.getElementById('empIdInput').value.trim().toUpperCase();
+        if (!sel || !val || currentAgents().some(function (a) { return a[0].toUpperCase() === val; })) return false;
+        const matches = Array.from(sel.options).filter(function (o) {
+            return o.value && (AGENTS[o.value.toUpperCase()] || []).some(function (a) { return a[0].toUpperCase() === val; });
+        });
+        if (matches.length !== 1) return false;
+        sel.value = matches[0].value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+    }
+
     function onEmpIdInput() {
         const idEl = document.getElementById('empIdInput');
         const nmEl = document.getElementById('empNameInput');
@@ -1747,7 +1761,7 @@ function loadAudio(){
         nmEl.value = '';
         setEmpScore('');
         if (!val) { setEmpHint(''); return; }
-        if (!proc) { setEmpHint('⚠ আগে Process সিলেক্ট করুন'); return; }
+        if (!proc) { setEmpHint('⚠ এই Emp ID থেকে Process বোঝা যায়নি — Process নিজে সিলেক্ট করুন'); return; }
         const hit = currentAgents().find(function (a) { return a[0].toUpperCase() === val; });
         if (!hit) { setEmpHint('⚠ এই Emp ID এই প্রসেসের তালিকায় নেই — শিটে যোগ করে 🔄 Refresh চাপুন'); return; }
         if (!hit[1]) { setEmpHint('⚠ শিটে এই ID-র নাম ফাঁকা — শিটে নাম লিখে 🔄 Refresh চাপুন'); return; }

@@ -2451,7 +2451,10 @@ function flyButton(b, show) {
 window.addEventListener("scroll", function () {
     const btn = document.getElementById("backToTop");
 const bottomBtn = document.getElementById("goToBottom");
-    if (window.scrollY > 300) {
+    // Back to Top যেখানে নিয়ে থামে (ফর্মের শুরু) সেখানে বা তার উপরে থাকলে বোতাম উড়ে চলে যাবে
+    const form = document.querySelector('.form-container');
+    const stopAt = form ? Math.max(form.getBoundingClientRect().top + window.pageYOffset - 50, 0) : 0;
+    if (window.scrollY > Math.max(300, stopAt + 40)) {
         flyButton(btn, true);
     } else {
         flyButton(btn, false);

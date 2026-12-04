@@ -3346,9 +3346,9 @@ setInterval(refreshAuditStats, STATS_REFRESH_MS);
 </script>
 <!-- ✨ নাম অটো এলে নামের ঘরে হালকা রঙিন অ্যানিমেশন -->
 <style>
-#empNameInput.name-live{font-weight:800!important;color:#1e1b4b!important;-webkit-text-fill-color:#1e1b4b!important;border-color:#a78bfa!important;
-background:linear-gradient(110deg,#fef9c3,#fce7f3,#ede9fe,#e0f2fe,#dcfce7)!important;background-size:300% 100%!important;
-animation:nameFlow 6s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out infinite}
+#empNameInput.name-live{font-weight:800!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#fde047!important;text-shadow:0 1px 3px rgba(0,0,0,.55);
+background:linear-gradient(110deg,#4f46e5,#9333ea,#db2777,#ea580c,#059669,#0284c7,#4f46e5)!important;background-size:400% 100%!important;
+animation:nameFlow 5s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out infinite}
 @keyframes nameFlow{from{background-position:0 50%}to{background-position:100% 50%}}
 @keyframes nameGlow{0%,100%{box-shadow:0 0 3px rgba(167,139,250,.35)}50%{box-shadow:0 0 12px rgba(244,114,182,.65)}}
 @media (prefers-reduced-motion:reduce){#empNameInput.name-live{animation:none}}
@@ -3376,5 +3376,43 @@ animation:nameFlow 6s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out i
     document.addEventListener('change', sync);
 })();
 </script>
+<!-- ✨ FAIL COUNT বক্সে হালকা অ্যানিমেশন -->
+<style>
+#failCountBox.has-fails{animation:fcIn .6s ease both,fcPulse 2.8s ease-in-out .6s infinite}
+#failCountHeading{animation:fcHead 2.8s ease-in-out infinite}
+#failCountList .fail-item.fc-new,#failCountList .fail-item.fc-new + .fail-remarks{animation:fcItem .7s ease both}
+@keyframes fcIn{from{opacity:0;translate:-30px 0}to{opacity:1;translate:0 0}}
+@keyframes fcPulse{0%,100%{box-shadow:0 0 5px rgba(244,63,94,.2);border-left-color:#fb7185}50%{box-shadow:0 0 18px rgba(244,63,94,.6);border-left-color:#fbbf24}}
+@keyframes fcHead{0%,100%{opacity:1}50%{opacity:.65}}
+@keyframes fcItem{from{opacity:0;translate:-14px 0;background:rgba(251,191,36,.35)}to{opacity:1;translate:0 0;background:transparent}}
+@media (prefers-reduced-motion:reduce){#failCountBox.has-fails,#failCountHeading,#failCountList .fail-item.fc-new,#failCountList .fail-item.fc-new + .fail-remarks{animation:none}}
+</style>
+<script>
+(function () {
+    var list = document.getElementById('failCountList'), seen = {};
+    // শুধু নতুন যোগ হওয়া ফেইল অ্যানিমেট হবে, রিমার্কস টাইপ করলে বাকিগুলো কাঁপবে না
+    new MutationObserver(function () {
+        var now = {}, t = Date.now();
+        list.querySelectorAll('.fail-item').forEach(function (el) {
+            var key = el.textContent.replace(/^\d+\)\s*/, '');
+            now[key] = seen[key] || t;
+            if (t - now[key] < 700) {
+                el.classList.add('fc-new');
+                el.style.animationDelay = (now[key] - t) + 'ms';
+            }
+        });
+        seen = now;
+    }).observe(list, { childList: true });
+})();
+</script>
+<!-- বোতাম দুটি ছোট করে নিচে পাশাপাশি, আর FAIL COUNT বক্স তাদের উপরে শেষ হবে -->
+<style>
+@media (min-width:993px){
+#backToTop,#goToBottom{bottom:14px!important;top:auto!important;width:106px!important;height:36px;box-sizing:border-box;padding:0!important;margin:0!important;font-size:11px!important;white-space:nowrap}
+#backToTop{left:20px!important;right:auto!important}
+#goToBottom{left:134px!important;right:auto!important}
+#failCountBox{max-height:calc(100vh - 130px - 66px)!important;box-sizing:border-box}
+}
+</style>
 </body>
 </html>

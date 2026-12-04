@@ -3405,13 +3405,10 @@ animation:nameFlow 5s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out i
     }).observe(list, { childList: true });
 })();
 </script>
-<!-- বোতাম দুটি ছোট করে নিচে পাশাপাশি, আর FAIL COUNT বক্স তাদের উপরে শেষ হবে -->
+<!-- বোতাম আগের মতোই, FAIL COUNT বক্স Go to Bottom বোতামের উপরে শেষ হবে -->
 <style>
 @media (min-width:993px){
-#backToTop,#goToBottom{bottom:14px!important;top:auto!important;width:106px!important;height:36px;box-sizing:border-box;padding:0!important;margin:0!important;font-size:11px!important;white-space:nowrap}
-#backToTop{left:20px!important;right:auto!important}
-#goToBottom{left:134px!important;right:auto!important}
-#failCountBox{max-height:calc(100vh - 130px - 66px)!important;box-sizing:border-box}
+#failCountBox{max-height:max(120px,calc(100vh - 130px - 215px))!important;box-sizing:border-box}
 }
 </style>
 </body>

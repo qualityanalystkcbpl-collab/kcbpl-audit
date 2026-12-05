@@ -3505,5 +3505,71 @@ animation:nameFlow 5s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out i
 100%{opacity:0;translate:230px -240px;rotate:38deg;scale:.35}}
 @media (prefers-reduced-motion:reduce){#backToTop,#goToBottom{animation:none!important}#backToTop.fly-out,#goToBottom.fly-out{opacity:0}}
 </style>
+<!-- 🚨 Wrong Dispo / Any Issue : মোবাইল নম্বর চেক -->
+<style>
+#wdWarn{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:13px;line-height:1.55;text-align:left;white-space:pre-line}
+#wdWarn.hit{display:block;background:#fee2e2;color:#991b1b;border:2px solid #dc2626}
+#wdWarn.ok{display:block;background:#dcfce7;color:#166534;border:1px solid #22c55e}
+#wdWarn.info{display:block;background:#fef9c3;color:#854d0e;border:1px solid #eab308}
+</style>
+<script>
+(function () {
+    // 👇 Wrong Dispo Apps Script-এর Web App URL (…/exec) এখানে বসান
+    var WRONGDISPO_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx7t5ugwtemtGVeJpdKY9Qpm2mQPv7HQFoDyxPG5pN4oXfKN6Ljqy7QxqeuWVQgFKsRug/exec';
+    var WRONGDISPO_KEY = 'BARSHA';   // Apps Script-এর CHECK_KEY-এর সাথে একই হতে হবে
+
+    var form = document.getElementById('auditForm'), link = document.getElementById('callLinkInput');
+    var warn = document.createElement('div');
+    warn.id = 'wdWarn'; warn.setAttribute('role', 'alert');
+    link.parentNode.insertBefore(warn, link.nextSibling);
+    var cache = {}, alerted = '';
+
+    function mobile() {
+        var n = String(document.getElementById('callingNumberInput').value || '').replace(/\D/g, '');
+        return n.length >= 10 ? n.slice(-10) : '';
+    }
+    function details(list) {
+        return list.map(function (r) {
+            return '• ' + r.ticketId + ' | ' + r.agentName + ' | ' + r.process + ' | Call: ' + r.callDate + ' ' + r.callTime + '\n   Issue: ' + r.issue;
+        }).join('\n');
+    }
+    function show(cls, text) {
+        if (warn.className !== cls) warn.className = cls;
+        if (warn.textContent !== text) warn.textContent = text;
+    }
+    function check() {
+        var m = mobile();
+        if (!m) { alerted = ''; return show('', ''); }
+        if (!WRONGDISPO_WEB_APP_URL) return show('info', '⚠ Wrong Dispo চেক চালু হয়নি। অডিটের আগে শিটটি নিজে দেখে নিন।');
+        var c = cache[m];
+        if (!c || (!c.pending && Date.now() - c.at > 60000)) {
+            c = cache[m] = { pending: true, list: c && c.list };
+            fetch(WRONGDISPO_WEB_APP_URL + '?action=checkMobile&key=' + encodeURIComponent(WRONGDISPO_KEY) + '&mobile=' + m + '&t=' + Date.now())
+                .then(function (r) { return r.json(); })
+                .then(function (r) { if (!r.ok || !r.matches) throw new Error(r.error || 'invalid response'); c.list = r.matches; c.error = false; })
+                .catch(function () { c.error = true; })
+                .then(function () { c.pending = false; c.at = Date.now(); if (mobile() === m) check(); });
+        }
+        if (c.list && c.list.length) {
+            var text = '🚨 সতর্কতা! ' + m + ' নম্বরে ' + c.list.length + 'টি Wrong Dispo / Issue জমা আছে।\nঅডিট করার আগে শিট চেক করুন।\n' + details(c.list);
+            show('hit', text);
+            if (alerted !== m) { alerted = m; setTimeout(function () { alert(text); }, 100); }
+        } else if (c.pending) show('info', '⏳ Wrong Dispo শিট চেক হচ্ছে...');
+        else if (c.error) show('info', '⚠ Wrong Dispo শিট চেক করা যায়নি। অডিটের আগে শিটটি নিজে দেখে নিন।');
+        else show('ok', '✅ এই নম্বরে কোনো Wrong Dispo / Issue পাওয়া যায়নি।');
+    }
+    ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, check); });
+    form.addEventListener('reset', function () { alerted = ''; setTimeout(check, 50); });
+
+    // সাবমিটের আগে আবার নিশ্চিত করা
+    document.addEventListener('submit', function (e) {
+        if (e.target !== form) return;
+        var m = mobile(), c = cache[m];
+        if (c && c.list && c.list.length && !confirm('🚨 এই নম্বরে (' + m + ') Wrong Dispo / Issue জমা আছে:\n' + details(c.list) + '\n\nশিট চেক করেছেন? অডিট সাবমিট করবেন?')) {
+            e.preventDefault(); e.stopImmediatePropagation();
+        }
+    }, true);
+})();
+</script>
 </body>
 </html>

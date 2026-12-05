@@ -3509,8 +3509,6 @@ animation:nameFlow 5s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out i
 <style>
 #wdWarn{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:13px;line-height:1.55;text-align:left;white-space:pre-line}
 #wdWarn.hit{display:block;background:#fee2e2;color:#991b1b;border:2px solid #dc2626}
-#wdWarn.ok{display:block;background:#dcfce7;color:#166534;border:1px solid #22c55e}
-#wdWarn.info{display:block;background:#fef9c3;color:#854d0e;border:1px solid #eab308}
 </style>
 <script>
 (function () {
@@ -3537,29 +3535,40 @@ animation:nameFlow 5s ease-in-out infinite alternate,nameGlow 2.4s ease-in-out i
         if (warn.className !== cls) warn.className = cls;
         if (warn.textContent !== text) warn.textContent = text;
     }
+    // গোপনে চেক: ফেল হলে মোট ৩ বার চেষ্টা, একবার সফল হলে ওই নম্বর আর চেক হবে না
+    function request(m, c, attempt) {
+        var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, 15000);
+        fetch(WRONGDISPO_WEB_APP_URL + '?action=checkMobile&key=' + encodeURIComponent(WRONGDISPO_KEY) + '&mobile=' + m + '&t=' + Date.now(), { signal: ctrl.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (r) {
+                if (!r.ok || !r.matches) throw new Error(r.error || 'invalid response');
+                c.list = r.matches;
+                if (mobile() === m) check();
+            })
+            .catch(function () {
+                if (attempt < 3) setTimeout(function () { request(m, c, attempt + 1); }, 2000);
+                else delete cache[m];   // ৩ বারই ফেল: লিংক আবার বসালে নতুন করে চেষ্টা হবে
+            })
+            .then(function () { clearTimeout(timer); });
+    }
+    var last = '';
     function check() {
-        var m = mobile();
+        var m = mobile(), changed = m !== last;
+        last = m;
         if (!m) { alerted = ''; return show('', ''); }
-        if (!WRONGDISPO_WEB_APP_URL) return show('info', '⚠ Wrong Dispo চেক চালু হয়নি। অডিটের আগে শিটটি নিজে দেখে নিন।');
         var c = cache[m];
-        if (!c || (!c.pending && Date.now() - c.at > 60000)) {
-            c = cache[m] = { pending: true, list: c && c.list };
-            fetch(WRONGDISPO_WEB_APP_URL + '?action=checkMobile&key=' + encodeURIComponent(WRONGDISPO_KEY) + '&mobile=' + m + '&t=' + Date.now())
-                .then(function (r) { return r.json(); })
-                .then(function (r) { if (!r.ok || !r.matches) throw new Error(r.error || 'invalid response'); c.list = r.matches; c.error = false; })
-                .catch(function () { c.error = true; })
-                .then(function () { c.pending = false; c.at = Date.now(); if (mobile() === m) check(); });
+        if (!c) {
+            if (!changed) return show('', '');   // একই নম্বরে অন্য ফিল্ড বদলালে আবার শুরু হবে না
+            c = cache[m] = {};
+            request(m, c, 1);
         }
-        if (c.list && c.list.length) {
-            var text = '🚨 সতর্কতা! ' + m + ' নম্বরে ' + c.list.length + 'টি Wrong Dispo / Issue জমা আছে।\nঅডিট করার আগে শিট চেক করুন।\n' + details(c.list);
-            show('hit', text);
-            if (alerted !== m) { alerted = m; setTimeout(function () { alert(text); }, 100); }
-        } else if (c.pending) show('info', '⏳ Wrong Dispo শিট চেক হচ্ছে...');
-        else if (c.error) show('info', '⚠ Wrong Dispo শিট চেক করা যায়নি। অডিটের আগে শিটটি নিজে দেখে নিন।');
-        else show('ok', '✅ এই নম্বরে কোনো Wrong Dispo / Issue পাওয়া যায়নি।');
+        if (!c.list || !c.list.length) return show('', '');
+        var text = '🚨 সতর্কতা! ' + m + ' নম্বরে ' + c.list.length + 'টি Wrong Dispo / Issue জমা আছে।\nঅডিট করার আগে শিট চেক করুন।\n' + details(c.list);
+        show('hit', text);
+        if (alerted !== m) { alerted = m; setTimeout(function () { alert(text); }, 100); }
     }
     ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, check); });
-    form.addEventListener('reset', function () { alerted = ''; setTimeout(check, 50); });
+    form.addEventListener('reset', function () { alerted = ''; last = ''; setTimeout(check, 50); });
 
     // সাবমিটের আগে আবার নিশ্চিত করা
     document.addEventListener('submit', function (e) {

@@ -418,6 +418,9 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
 @keyframes netPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}100%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
 @keyframes netRainbow{0%,100%{color:#f87171}20%{color:#facc15}40%{color:#4ade80}60%{color:#38bdf8}80%{color:#c084fc}}
 </style>
+<style id="fatal-section">
+.form-container .section-title.fatal-title{background-image:linear-gradient(90deg,#7f1d1d,#dc2626,#9f1239,#b91c1c,#7f1d1d);box-shadow:0 6px 18px rgba(220,38,38,.35);margin-top:34px}
+</style>
 </head>
 <body>
 
@@ -908,6 +911,9 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
                 <input type="text" name="r29" placeholder="Remarks / মন্তব্য">
             </div>
         </div>
+        </div>
+        <div class="section-title fatal-title">SECTION 3: FATAL PARAMETERS / ফ্যাটাল প্যারামিটারসমূহ</div>
+        <div class="param-grid">
         <!-- CRITICAL FATAL PARAMETERS (30-35) -->
         <!-- P30 (Max: 0) -->
         <div class="parameter-row fatal-style">
@@ -989,7 +995,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
         </div>
         </div>
         <!-- SECTION 3: SUMMARY -->
-        <div class="section-title">SECTION 3: AUDIT SUMMARY / অডিট সামারি</div>
+        <div class="section-title">SECTION 4: AUDIT SUMMARY / অডিট সামারি</div>
         <div class="form-group">
             <label><span class="label-en">Call Summary<span class="required-star">*</span></span><span class="label-bn">কল সামারি (সংক্ষিপ্ত বিবরণ) *</span></label>
             <textarea name="Call Summary" rows="4" required placeholder="The advisor called regarding a new connection..."></textarea>

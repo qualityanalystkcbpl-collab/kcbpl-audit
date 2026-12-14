@@ -1194,11 +1194,6 @@ function scrollToTop() {
 <button id="backToTop" onclick="scrollToTop()">
     ⬆ Back to Top
 </button>
-    <!-- Updated Portal Status: Left side with Rainbow Text Animation -->
-<div class="portal-status-container">
-    <div class="status-dot"></div>
-    <span class="portal-text">Portal Is Live</span>
-</div>
 <style>
 /* কন্টেইনার পজিশন: উপরে বাম দিকে একদম পারফেক্ট পজিশনে */
 .portal-status-container {
@@ -1245,7 +1240,7 @@ function scrollToTop() {
 }
     </style>
 <button type="button" id="goToBottom" onclick="scrollToBottom()">⬇ Go to Bottom</button>
-<button type="button" id="themeBtn">🎨 Theme</button>
+<button type="button" id="themeBtn">🌙 Dark Mode</button>
 <div id="fcBox"></div>
 <script>
 (function () {
@@ -1314,8 +1309,13 @@ function scrollToTop() {
         document.querySelectorAll('.parameter-row input').forEach(function (r) { r.required = false; });
         clearAuto(); setTl(); calculateLiveScore(); update(); }, 0); });
 
+    function themeLabel() {
+        $('themeBtn').textContent = document.documentElement.classList.contains('neon-on') ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+    themeLabel();
     $('themeBtn').onclick = function () {
         var on = document.documentElement.classList.toggle('neon-on');
+        themeLabel();
         try { localStorage.setItem('gtpl_neon_theme', on ? 'on' : 'off'); } catch (e) {}
     };
     if ('IntersectionObserver' in window) {

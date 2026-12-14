@@ -154,6 +154,61 @@
 .autofill-box input[type="date"][readonly], .autofill-box input[type="time"][readonly] { pointer-events: none; }
 .autofill-box label { font-size: 13px; }
     </style>
+<style>
+/* 🪷 সাবমিট বাটনের ভেতরে হালকা আলপনা অ্যানিমেশন (শুধু CSS, হালকা) */
+.submit-btn { position: relative; overflow: hidden; isolation: isolate; }
+.submit-btn::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='44' viewBox='0 0 64 44'><g fill='none' stroke='white' stroke-width='1' stroke-linecap='round'><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(0 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(45 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(90 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(135 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(180 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(225 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(270 32 22)'/><ellipse cx='32' cy='12' rx='2.6' ry='6' transform='rotate(315 32 22)'/><circle cx='32' cy='22' r='3'/><circle cx='32' cy='22' r='9' stroke-dasharray='1.5 3'/><path d='M0 22 Q8 14 16 22 Q8 30 0 22 M64 22 Q56 14 48 22 Q56 30 64 22'/><circle cx='0' cy='0' r='2'/><circle cx='64' cy='0' r='2'/><circle cx='0' cy='44' r='2'/><circle cx='64' cy='44' r='2'/><path d='M32 0 l3 3 l-3 3 l-3 -3z M32 38 l3 3 l-3 3 l-3 -3z'/></g></svg>");
+    background-size: 64px 44px; background-repeat: repeat-x; background-position: 0 center;
+    opacity: .30;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    animation: alponaDrift 9s linear infinite;
+}
+.submit-btn:hover::before { opacity: .42; animation-duration: 5s; }
+.submit-btn:disabled::before { opacity: .12; animation-play-state: paused; }
+@keyframes alponaDrift { from { background-position: 0 center; } to { background-position: 64px center; } }
+@media (prefers-reduced-motion: reduce) { .submit-btn::before { animation: none; } }
+</style><style id="flower-rain">
+.petal{position:fixed;top:-50px;z-index:100000;pointer-events:none;animation:flowerDrop linear forwards}
+@keyframes flowerDrop{to{translate:var(--x) calc(100vh + 80px);rotate:540deg}}
+</style>
+<style id="ui-colors">
+body{background:linear-gradient(160deg,#e0e7ff,#f5f3ff 45%,#ecfeff) fixed}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 34% at 12% 18%,rgba(99,102,241,.3),transparent 70%),radial-gradient(34% 32% at 88% 14%,rgba(236,72,153,.24),transparent 70%),radial-gradient(40% 36% at 80% 88%,rgba(20,184,166,.26),transparent 70%);animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-3%) scale(1.1)}}
+.form-container{animation:rise .7s ease backwards;border-top:5px solid #6366f1}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.form-container h1,.form-container h3{background:linear-gradient(90deg,#e11d48,#ea580c,#16a34a,#0891b2,#4f46e5,#c026d3,#e11d48) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:flow 6s linear infinite}
+.form-container legend{color:#fff;padding:9px 18px;border-radius:10px;background:linear-gradient(90deg,#4f46e5,#c026d3,#be123c,#0f766e,#1d4ed8,#4f46e5) 0 0/200% 100%;animation:flow 7s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+fieldset{transition:opacity .6s,translate .6s,box-shadow .3s}
+fieldset.wait{opacity:0;translate:0 24px}
+fieldset:focus-within{box-shadow:0 6px 20px rgba(99,102,241,.22)}
+#backToTop,#goToBottom{animation:btnIn .9s cubic-bezier(.25,.8,.35,1) both}
+#backToTop.fly-out{animation:btnAway .8s ease-in forwards;pointer-events:none}
+@keyframes btnIn{0%{opacity:0;translate:-170px -200px;rotate:-35deg}60%{opacity:1;translate:14px 4px;rotate:8deg}100%{translate:0;rotate:0deg}}
+@keyframes btnAway{to{opacity:0;translate:220px -220px;rotate:35deg;scale:.4}}
+img.logo-mini{position:fixed;top:52px;left:12px;max-height:70px!important;width:auto!important;max-width:220px!important;z-index:9999;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:logoFly .7s cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes logoFly{from{opacity:0;translate:40vw 60px;scale:2.2;rotate:12deg}}
+#failCard{top:132px}
+#themeBtn{position:fixed;top:56px;right:14px;z-index:9999;border:none;border-radius:99px;padding:8px 14px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer}
+.neon-on body{background:linear-gradient(135deg,#1a0b3b,#0b1a4a 60%,#0a3a4a) fixed;color:#e2e8f0}
+.neon-on .form-container{background:rgba(17,24,55,.93)}
+.neon-on fieldset{background:#1b2350;border-color:#312e81}
+.neon-on label,.neon-on label .en-label{color:#e0e7ff}
+.neon-on label .bn-label{color:#a5b4fc}
+.neon-on .form-container input:not([readonly]),.neon-on .form-container select,.neon-on .form-container textarea{background:#0f1638!important;color:#e2e8f0}
+.neon-on .form-container h1,.neon-on .form-container h3{background-image:linear-gradient(90deg,#fb7185,#fdba74,#86efac,#67e8f9,#a5b4fc,#f0abfc,#fb7185)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}fieldset.wait{opacity:1;translate:0}}
+</style>
+<script>try{if(localStorage.getItem('gtpl_neon_theme')==='on')document.documentElement.classList.add('neon-on')}catch(e){}</script>
+<style id="two-up-css">
+fieldset.two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:end;min-width:0}
+fieldset.two-up>:not(.form-group):not(legend){grid-column:1/-1}
+@media(max-width:700px){fieldset.two-up{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <div id="scrollingBar">
@@ -321,9 +376,9 @@ window.addEventListener("scroll", function () {
     const btn = document.getElementById("backToTop");
 
     if (window.pageYOffset > 300) {
-        btn.style.display = "flex";
-    } else {
-        btn.style.display = "none";
+        btn.classList.remove("fly-out"); btn.style.display = "flex";
+    } else if (btn.style.display === "flex") {
+        btn.classList.add("fly-out");
     }
 });
 
@@ -420,7 +475,7 @@ function scrollToBottom() {
             </div>
         </fieldset>
         <!-- Section 2: Opening & Introduction -->
-        <fieldset>
+        <fieldset class="two-up">
             <legend>Section 2: Opening & Introduction (10 Marks) / ওপেনিং এবং পরিচয়</legend>
             
             <div class="form-group">
@@ -1169,6 +1224,50 @@ function scrollToBottom() {
 <script>
     // Page load e default (full marks) score dekhano
     calculateLiveScore();
+</script>
+<button type="button" id="themeBtn"></button>
+<script>
+(function () {
+    var root = document.documentElement, b = document.getElementById('themeBtn');
+    function label() { b.textContent = root.classList.contains('neon-on') ? '☀️ Light Mode' : '🌙 Dark Mode'; }
+    b.onclick = function () {
+        var on = root.classList.toggle('neon-on'); label();
+        try { localStorage.setItem('gtpl_neon_theme', on ? 'on' : 'off'); } catch (e) {}
+    };
+    label();
+    var img = document.querySelector('img[alt="GTPL KCBPL Logo"]'), area = img.parentElement;
+    function place() {
+        var mini = area.getBoundingClientRect().bottom < 50;
+        if (mini === img.classList.contains('logo-mini')) return;
+        area.style.minHeight = mini ? area.offsetHeight + 'px' : '';
+        img.classList.toggle('logo-mini', mini);
+    }
+    window.addEventListener('scroll', place); place();
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (list) {
+            list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.remove('wait'); io.unobserve(x.target); } });
+        });
+        document.querySelectorAll('fieldset').forEach(function (f) { f.classList.add('wait'); io.observe(f); });
+    }
+})();
+</script>
+<script>
+// ফর্ম সফলভাবে সাবমিট হলে (reset হয়) ৩ সেকেন্ড ফুল ঝরবে
+document.getElementById('auditForm').addEventListener('reset', function () {
+    var icons = ['🌸', '🌺', '🌼', '🌷', '🌹'];
+    for (var i = 0; i < 70; i++) {
+        var p = document.createElement('span');
+        p.className = 'petal';
+        p.textContent = icons[i % icons.length];
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.fontSize = 18 + Math.random() * 18 + 'px';
+        p.style.animationDuration = 1.6 + Math.random() * 0.8 + 's';
+        p.style.animationDelay = Math.random() * 0.6 + 's';
+        p.style.setProperty('--x', (Math.random() * 160 - 80) + 'px');
+        document.body.appendChild(p);
+        setTimeout(function (el) { el.remove(); }, 3000, p);
+    }
+});
 </script>
 </body>
 </html>

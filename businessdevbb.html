@@ -331,6 +331,51 @@
     transform: translateY(-3px);
 }
     </style>
+<style id="ui-extra">
+body{background:linear-gradient(160deg,#e0e7ff,#f5f3ff 45%,#ecfeff) fixed}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 34% at 12% 18%,rgba(99,102,241,.3),transparent 70%),radial-gradient(34% 32% at 88% 14%,rgba(236,72,153,.24),transparent 70%),radial-gradient(40% 36% at 80% 88%,rgba(20,184,166,.26),transparent 70%);animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-3%) scale(1.1)}}
+.form-container{animation:rise .7s ease backwards;border-top:5px solid;border-image:linear-gradient(90deg,#6366f1,#ec4899,#14b8a6,#6366f1) 1;box-shadow:0 18px 50px rgba(79,70,229,.15)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.parameter-row.wait{opacity:0;translate:0 22px}
+.parameter-row{transition:opacity .5s,translate .5s,box-shadow .3s}
+.parameter-row:focus-within{box-shadow:0 6px 20px rgba(99,102,241,.22)}
+.auto-box{background:linear-gradient(135deg,#ecfeff,#f0fdfa 55%,#f7fee7);border:1.5px dashed #14b8a6;border-left:5px solid #0d9488;border-radius:12px;padding:12px;margin-bottom:15px}
+.auto-head{display:inline-block;background:linear-gradient(90deg,#0d9488,#0891b2);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;margin-bottom:10px}
+.auto-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;color:#64748b;padding:6px 2px;cursor:default}
+#afHint{color:#dc2626;font-weight:700}
+#backToTop,#goToBottom{position:fixed;bottom:14px;left:20px;width:112px;height:38px;border:none;border-radius:50px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;z-index:9999;padding:0;animation:btnIn .9s cubic-bezier(.25,.8,.35,1) both}
+#goToBottom{left:140px;background:#2563eb;display:none}
+#backToTop.fly-out,#goToBottom.fly-out{animation:btnAway .8s ease-in forwards;pointer-events:none}
+@keyframes btnIn{0%{opacity:0;translate:-170px -200px;rotate:-35deg}60%{opacity:1;translate:14px 4px;rotate:8deg}100%{translate:0;rotate:0deg}}
+@keyframes btnAway{to{opacity:0;translate:220px -220px;rotate:35deg;scale:.4}}
+#fcBox{display:none;position:fixed;left:14px;top:200px;width:200px;max-height:calc(100vh - 270px);overflow-y:auto;box-sizing:border-box;padding:14px 12px;background:#300a20;color:#fecdd3;border:1px solid #fb7185;border-left:4px solid #fb7185;border-radius:12px;z-index:9998;font-size:12px;font-weight:700;animation:fcIn .6s ease,fcGlow 2.8s ease-in-out .6s infinite}
+#fcBox .eq{background:linear-gradient(90deg,#be123c,#7c3aed);border-radius:8px;text-align:center;color:#fff;font-size:18px;padding:8px}
+#fcBox .eq b:first-child{color:#fde047}#fcBox .eq b:last-child{color:#86efac}
+#fcBox .eq small{display:block;font-size:9px}
+#fcBox h4{text-align:center;color:#fb7185;margin:10px 0;padding-bottom:8px;border-bottom:1px dashed #9f5a73;font-size:13px}
+#fcBox p{margin:6px 0}#fcBox em{display:block;color:#fdba74;font-weight:500}
+#fcBox::before,#fcBox::after{content:"❁";position:absolute;top:2px;left:4px;color:#c084fc;animation:spin 6s linear infinite}
+#fcBox::after{left:auto;right:4px}
+@keyframes spin{to{rotate:360deg}}
+@keyframes fcIn{from{opacity:0;translate:-30px}}
+@keyframes fcGlow{50%{box-shadow:0 0 18px rgba(244,63,94,.6)}}
+@media(max-width:1430px){#fcBox{top:auto;bottom:62px;max-height:34vh}}
+#themeBtn{position:fixed;top:58px;right:14px;z-index:9999;border:none;border-radius:99px;padding:8px 14px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer}
+.neon-on body{background:linear-gradient(135deg,#1a0b3b,#0b1a4a 60%,#0a3a4a) fixed;color:#e2e8f0}
+.neon-on .form-container{background:rgba(17,24,55,.93)}
+.neon-on .main-title,.neon-on label,.neon-on .label-en{color:#e0e7ff}
+.neon-on .section-title{color:#67e8f9;border-color:#3730a3}
+.neon-on .label-bn,.neon-on .subtitle{color:#a5b4fc}
+.neon-on .parameter-row{background:#1b2350;border-top-color:#312e81;border-right-color:#312e81;border-bottom-color:#312e81}
+.neon-on .parameter-row.fatal-style{background:#3b1430}
+.neon-on .auto-box{background:#0f2f3f}
+.neon-on input:not(.locked-field),.neon-on select,.neon-on textarea{background:#0f1638!important;color:#e2e8f0}
+@media(max-width:700px){.auto-grid,.grid-2,.param-inputs{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.parameter-row.wait{opacity:1;translate:0}}
+</style>
+<script>try{if(localStorage.getItem('gtpl_neon_theme')==='on')document.documentElement.classList.add('neon-on')}catch(e){}</script>
 </head>
 <body>
 
@@ -391,26 +436,6 @@
                 <input type="text" name="Associate Name" required>
             </div>
             <div class="form-group">
-                <label><span class="label-en">Calling Number<span class="required-star">*</span></span><span class="label-bn">কলিং নম্বর (গ্রাহকের নম্বর) *</span></label>
-                <input type="text" name="Calling Number" required>
-            </div>
-            <div class="form-group">
-                <label><span class="label-en">Call Date<span class="required-star">*</span></span><span class="label-bn">কলের তারিখ *</span></label>
-                <input type="date" name="Call Date" required>
-            </div>
-            <div class="form-group">
-                <label><span class="label-en">Call Time<span class="required-star">*</span></span><span class="label-bn">কলের সময় *</span></label>
-                <input type="time" name="Call time" required>
-            </div>
-            <div class="form-group">
-                <label><span class="label-en">Call ID<span class="required-star">*</span></span><span class="label-bn">কল আইডি *</span></label>
-                <input type="text" name="Call ID" required>
-            </div>
-            <div class="form-group">
-                <label><span class="label-en">TL Name<span class="required-star">*</span></span><span class="label-bn">টিএল-এর নাম *</span></label>
-                <input type="text" name="TL Name" required>
-            </div>
-            <div class="form-group">
                 <label><span class="label-en">Language<span class="required-star">*</span></span><span class="label-bn">ভাষা *</span></label>
                 <select name="Language" required>
                     <option value="">Select Language</option>
@@ -421,18 +446,40 @@
                 </select>
             </div>
             <div class="form-group">
-                <label><span class="label-en">Call Duration<span class="required-star">*</span></span><span class="label-bn">কলের সময়সীমা *</span></label>
-                <input type="text" name="Call Duration" placeholder="e.g. 02:30" required>
-            </div>
-            <div class="form-group">
-                <label><span class="label-en">Call Link<span class="required-star">*</span></span><span class="label-bn">কলের লিঙ্ক *</span></label>
-                <input type="text" name="Call Link" required>
-            </div>
-            <div class="form-group">
                 <label><span class="label-en">Disposition<span class="required-star">*</span></span><span class="label-bn">ডিসপজিশন *</span></label>
                 <input type="text" name="Disposition" required>
             </div>
         </div>
+            <div class="form-group">
+                <label><span class="label-en">Call Link<span class="required-star">*</span></span><span class="label-bn">কল রেকর্ডিং লিঙ্ক *</span></label>
+                <input type="text" name="Call Link" id="callLink" placeholder="Paste the full recording link" required>
+            </div>
+<div class="auto-box"><div class="auto-head">🔒 AUTO-FILLED DETAILS (Not Editable)</div><div class="auto-grid">
+            <div class="form-group">
+                <label><span class="label-en">Calling Number<span class="required-star">*</span></span><span class="label-bn">কলিং নম্বর (গ্রাহকের নম্বর) *</span></label>
+                <input type="text" name="Calling Number" id="afNum" class="locked-field" readonly required>
+            </div>
+            <div class="form-group">
+                <label><span class="label-en">Call Date<span class="required-star">*</span></span><span class="label-bn">কলের তারিখ *</span></label>
+                <input type="date" name="Call Date" id="afDate" class="locked-field" readonly required>
+            </div>
+            <div class="form-group">
+                <label><span class="label-en">Call Time<span class="required-star">*</span></span><span class="label-bn">কলের সময় *</span></label>
+                <input type="time" name="Call time" id="afTime" class="locked-field" readonly required>
+            </div>
+            <div class="form-group">
+                <label><span class="label-en">Call Duration<span class="required-star">*</span></span><span class="label-bn">কলের সময়সীমা *</span></label>
+                <input type="text" name="Call Duration" id="afDur" class="locked-field" readonly placeholder="e.g. 02:30" required>
+            </div>
+            <div class="form-group">
+                <label><span class="label-en">Call ID<span class="required-star">*</span></span><span class="label-bn">কল আইডি *</span></label>
+                <input type="text" name="Call ID" id="afId" class="locked-field" readonly required>
+            </div>
+            <div class="form-group">
+                <label><span class="label-en">TL Name<span class="required-star">*</span></span><span class="label-bn">টিএল-এর নাম *</span></label>
+                <input type="text" name="TL Name" id="afTl" required>
+            </div>
+</div><small id="afHint"></small></div>
         <!-- SECTION 2: AUDIT PARAMETERS -->
         <div class="section-title">SECTION 2: QUALITY PARAMETERS / কোয়ালিটি প্যারামিটারসমূহ</div>
         <!-- P1 (Max: 2) -->
@@ -1064,15 +1111,18 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.innerText = "Submit Audit / অডিট সাবমিট করুন";
         });
     });
-// Show / Hide Back To Top Button
-window.addEventListener("scroll", function () {
-    const btn = document.getElementById("backToTop");
-    if (window.scrollY > 300) {
-        btn.style.display = "block";
-    } else {
-        btn.style.display = "none";
-    }
-});
+// Show / Hide Back To Top and Go To Bottom
+function flyButton(btn, show) {
+    if (show) { btn.classList.remove("fly-out"); btn.style.display = "block"; }
+    else if (btn.style.display === "block") btn.classList.add("fly-out");
+}
+function toggleFlyButtons() {
+    flyButton(document.getElementById("backToTop"), window.scrollY > 300);
+    flyButton(document.getElementById("goToBottom"), window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 300);
+}
+window.addEventListener("scroll", toggleFlyButtons);
+window.addEventListener("load", toggleFlyButtons);
+function scrollToBottom() { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }); }
 // Smooth Scroll to Top
 function scrollToTop() {
     window.scrollTo({
@@ -1134,5 +1184,86 @@ function scrollToTop() {
     100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
     </style>
+<button type="button" id="goToBottom" onclick="scrollToBottom()">⬇ Go to Bottom</button>
+<button type="button" id="themeBtn">🎨 Theme</button>
+<div id="fcBox"></div>
+<script>
+(function () {
+    // TL-এর নাম এখানে লিখলে ফিল্ডটি অটো-ফিল ও লক হবে
+    var TL_NAME = "";
+    var $ = function (id) { return document.getElementById(id); };
+    var form = $('auditForm'), link = $('callLink'), dur = $('afDur'), token = 0;
+    function setTl() { if (TL_NAME) { $('afTl').value = TL_NAME; $('afTl').readOnly = true; $('afTl').classList.add('locked-field'); } }
+    function clearAuto() {
+        token++;
+        ['afNum','afDate','afTime','afDur','afId'].forEach(function (i) { $(i).value = ''; });
+        dur.readOnly = true; dur.classList.add('locked-field'); $('afHint').textContent = '';
+    }
+    function manualDuration() {
+        dur.readOnly = false; dur.classList.remove('locked-field');
+        $('afHint').textContent = '⚠ রেকর্ডিং থেকে সময়সীমা পাওয়া যায়নি, নিজে লিখুন (HH:MM:SS)';
+    }
+    link.addEventListener('input', function () {
+        clearAuto();
+        var url = link.value.trim();
+        var m = url.split('/').pop().split('?')[0].match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})_(\d+)/);
+        if (!m) { if (url) $('afHint').textContent = '⚠ লিঙ্কের ফরম্যাট মিলছে না'; return; }
+        $('afNum').value = m[7];
+        $('afDate').value = m[1] + '-' + m[2] + '-' + m[3];
+        $('afTime').value = m[4] + ':' + m[5];
+        $('afId').value = m[1] + m[2] + m[3] + '-' + m[4] + m[5] + m[6] + '_' + m[7];
+        var mine = token, audio = new Audio();
+        audio.preload = 'metadata';
+        audio.onloadedmetadata = function () {
+            if (mine !== token || !isFinite(audio.duration)) return;
+            var s = Math.round(audio.duration);
+            dur.value = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
+        };
+        audio.onerror = function () { if (mine === token) manualDuration(); };
+        setTimeout(function () { if (mine === token && !dur.value) manualDuration(); }, 8000);
+        audio.src = url;
+    });
+    // readonly ফিল্ডে ব্রাউজার required চেক করে না, তাই সাবমিটের আগে যাচাই
+    document.addEventListener('submit', function (e) {
+        if (['afNum','afDate','afTime','afDur','afId'].every(function (i) { return $(i).value; })) return;
+        e.preventDefault(); e.stopPropagation();
+        $('afHint').textContent = '⚠ সঠিক কল লিঙ্ক দিন, সব ডিটেইলস পূরণ না হলে সাবমিট হবে না';
+        link.scrollIntoView({ behavior: 'smooth', block: 'center' }); link.focus();
+    }, true);
+
+    // MARK DOWN বক্স (শুধু দেখানোর জন্য)
+    function esc(s) { return s.replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+    function update() {
+        var down = 0, fatal = false, items = '', n = 0;
+        document.querySelectorAll('.parameter-row').forEach(function (row) {
+            var sel = row.querySelector('select'), isFatal = sel.value === 'FATAL';
+            var max = Math.max.apply(null, Array.from(sel.options).map(function (o) { return Number(o.value) || 0; }));
+            if (!(isFatal || (sel.value === '0' && max > 0))) return;
+            if (isFatal) fatal = true; else down += max;
+            var name = row.querySelector('.label-en').textContent.replace(/\(Max:.*?\)|\[FATAL\]|\*|^\s*\d+\./g, '').trim();
+            var note = row.querySelector('input').value.trim();
+            items += '<p>' + (++n) + ') ' + esc(name) + ' (' + (isFatal ? 'FATAL' : max + ' Marks') + ')' + (note ? '<em>' + esc(note) + '</em>' : '') + '</p>';
+        });
+        if (fatal) down = 100;
+        $('fcBox').style.display = n ? 'block' : 'none';
+        $('fcBox').innerHTML = '<div class="eq">100 − <b>' + down + '</b> = <b>' + (100 - down) + '</b><small>' + (fatal ? 'FATAL' : 'MARK DOWN · TOTAL SCORE') + '</small></div><h4>FAIL COUNT IN THIS CALL</h4>' + items;
+    }
+    form.addEventListener('change', update);
+    form.addEventListener('input', update);
+    form.addEventListener('reset', function () { setTimeout(function () { clearAuto(); setTl(); update(); }, 0); });
+
+    $('themeBtn').onclick = function () {
+        var on = document.documentElement.classList.toggle('neon-on');
+        try { localStorage.setItem('gtpl_neon_theme', on ? 'on' : 'off'); } catch (e) {}
+    };
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (list) {
+            list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.remove('wait'); io.unobserve(x.target); } });
+        });
+        document.querySelectorAll('.parameter-row').forEach(function (r) { r.classList.add('wait'); io.observe(r); });
+    }
+    setTl();
+})();
+</script>
 </body>
 </html>

@@ -376,6 +376,48 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.parameter-row.wait{opacity:1;translate:0}}
 </style>
 <script>try{if(localStorage.getItem('gtpl_neon_theme')==='on')document.documentElement.classList.add('neon-on')}catch(e){}</script>
+<style id="title-color">
+.form-container h2.main-title,.form-container .subtitle{background:linear-gradient(90deg,#e11d48,#ea580c,#16a34a,#0891b2,#4f46e5,#c026d3,#e11d48) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:titleFlow 6s linear infinite}
+.neon-on .form-container h2.main-title,.neon-on .form-container .subtitle{background-image:linear-gradient(90deg,#fb7185,#fdba74,#86efac,#67e8f9,#a5b4fc,#f0abfc,#fb7185)}
+@keyframes titleFlow{to{background-position:-200% 0}}
+</style>
+<style id="section-box">
+.form-container .section-title{color:#fff;text-align:center;padding:13px 16px;border:none;border-radius:12px;background:linear-gradient(90deg,#4f46e5,#c026d3,#be123c,#0f766e,#1d4ed8,#4f46e5) 0 0/200% 100%;box-shadow:0 6px 18px rgba(79,70,229,.3);animation:boxFlow 7s linear infinite}
+@keyframes boxFlow{to{background-position:-200% 0}}
+</style>
+<style id="two-col">
+.param-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.param-grid .parameter-row{margin:0;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.param-grid .param-inputs{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+@media(max-width:700px){.param-grid,.param-grid .param-inputs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style id="compact-info">
+.form-container .info-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+.info-grid .form-group,.auto-box .form-group{margin-bottom:8px;justify-content:flex-end}
+.info-grid label,.auto-box label{font-size:12px;margin-bottom:3px}
+.info-grid .label-bn,.auto-box .label-bn{font-size:10px;margin-top:0}
+.form-container .info-grid input,.form-container .info-grid select,.auto-box input,.auto-box select{padding:6px 8px;font-size:12px;height:32px}
+.auto-box{padding:8px 10px}.auto-head{margin-bottom:6px}
+@media(max-width:700px){.form-container .info-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style id="link-wide">
+.info-grid .form-group:last-child{grid-column:1/-1}
+</style>
+<style id="same-boxes">
+.audit-tracker-container{right:20px;bottom:156px;width:215px}
+.tracker-box,.live-score-card{box-sizing:border-box;width:215px;height:116px;padding:10px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.live-score-card{right:20px;bottom:30px}
+.live-score-card .score-card-number{font-size:34px;margin-bottom:6px}
+</style>
+<style id="net-box">
+#netDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;animation:netPulse 2s infinite}
+#netState{font-size:15px;font-weight:800;margin:3px 0;animation:netRainbow 10s linear infinite}
+#netSpeed,#netIp{font-size:11px;font-weight:600;color:#94a3b8;line-height:1.6}
+#netBox.offline #netDot{background:#ef4444}
+#netBox.offline #netState{color:#ef4444;animation:none}
+@keyframes netPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}100%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+@keyframes netRainbow{0%,100%{color:#f87171}20%{color:#facc15}40%{color:#4ade80}60%{color:#38bdf8}80%{color:#c084fc}}
+</style>
 </head>
 <body>
 
@@ -388,6 +430,12 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
 
 <!-- Score Box er Upore Fixed Watch & Auto Timer -->
 <div class="audit-tracker-container">
+    <div class="tracker-box" id="netBox">
+        <div class="tracker-label"><span id="netDot"></span> NETWORK STATUS</div>
+        <div id="netState">Portal Is Live</div>
+        <div id="netSpeed">Checking network...</div>
+        <div id="netIp">IP: Fetching...</div>
+    </div>
     <!-- Live Clock -->
     <div class="tracker-box">
         <div class="tracker-label">🕒 Current Time</div>
@@ -422,18 +470,18 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
         
         <!-- SECTION 1: METADATA -->
         <div class="section-title">SECTION 1: BASIC INFORMATION / সাধারণ তথ্য</div>
-        <div class="grid-2">
+        <div class="grid-2 info-grid">
             <div class="form-group">
                 <label><span class="label-en">Process<span class="required-star">*</span></span><span class="label-bn">প্রসেস *</span></label>
                 <input type="text" name="Process" required value="Business Development – Broadband">
             </div>
             <div class="form-group">
                 <label><span class="label-en">Associate Emp ID<span class="required-star">*</span></span><span class="label-bn">প্রতিপ্রধির এমপ্লয়ী আইডি *</span></label>
-                <input type="text" name="Associate Emp ID" required>
+                <input type="text" name="Associate Emp ID" required value="2302">
             </div>
             <div class="form-group">
                 <label><span class="label-en">Associate Name<span class="required-star">*</span></span><span class="label-bn">প্রতিনিধির নাম *</span></label>
-                <input type="text" name="Associate Name" required>
+                <input type="text" name="Associate Name" required value="Moumita Roy">
             </div>
             <div class="form-group">
                 <label><span class="label-en">Language<span class="required-star">*</span></span><span class="label-bn">ভাষা *</span></label>
@@ -449,11 +497,11 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
                 <label><span class="label-en">Disposition<span class="required-star">*</span></span><span class="label-bn">ডিসপজিশন *</span></label>
                 <input type="text" name="Disposition" required>
             </div>
-        </div>
-            <div class="form-group">
+                    <div class="form-group">
                 <label><span class="label-en">Call Link<span class="required-star">*</span></span><span class="label-bn">কল রেকর্ডিং লিঙ্ক *</span></label>
                 <input type="text" name="Call Link" id="callLink" placeholder="Paste the full recording link" required>
             </div>
+</div>
 <div class="auto-box"><div class="auto-head">🔒 AUTO-FILLED DETAILS (Not Editable)</div><div class="auto-grid">
             <div class="form-group">
                 <label><span class="label-en">Calling Number<span class="required-star">*</span></span><span class="label-bn">কলিং নম্বর (গ্রাহকের নম্বর) *</span></label>
@@ -477,11 +525,12 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </div>
             <div class="form-group">
                 <label><span class="label-en">TL Name<span class="required-star">*</span></span><span class="label-bn">টিএল-এর নাম *</span></label>
-                <input type="text" name="TL Name" id="afTl" required>
+                <input type="text" name="TL Name" id="afTl" class="locked-field" required value="Dipankar Mondal" readonly>
             </div>
 </div><small id="afHint"></small></div>
         <!-- SECTION 2: AUDIT PARAMETERS -->
         <div class="section-title">SECTION 2: QUALITY PARAMETERS / কোয়ালিটি প্যারামিটারসমূহ</div>
+        <div class="param-grid">
         <!-- P1 (Max: 2) -->
         <div class="parameter-row">
             <label>
@@ -490,7 +539,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p1" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r1" placeholder="Remarks / মন্তব্য">
             </div>
@@ -503,7 +552,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p2" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r2" placeholder="Remarks / মন্তব্য">
             </div>
@@ -516,7 +565,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p3" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r3" placeholder="Remarks / মন্তব্য">
             </div>
@@ -529,7 +578,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p4" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r4" placeholder="Remarks / মন্তব্য">
             </div>
@@ -542,7 +591,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p5" required>
-                    <option value="">Select Score</option><option value="1">1</option><option value="0">0</option>
+                    <option value="1" selected>1</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r5" placeholder="Remarks / মন্তব্য">
             </div>
@@ -555,7 +604,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p6" required>
-                    <option value="">Select Score</option><option value="1">1</option><option value="0">0</option>
+                    <option value="1" selected>1</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r6" placeholder="Remarks / মন্তব্য">
             </div>
@@ -568,7 +617,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p7" required>
-                    <option value="">Select Score</option><option value="1">1</option><option value="0">0</option>
+                    <option value="1" selected>1</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r7" placeholder="Remarks / মন্তব্য">
             </div>
@@ -581,7 +630,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p8" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r8" placeholder="Remarks / মন্তব্য">
             </div>
@@ -594,7 +643,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p9" required>
-                    <option value="">Select Score</option><option value="5">5</option><option value="0">0</option>
+                    <option value="5" selected>5</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r9" placeholder="Remarks / মন্তব্য">
             </div>
@@ -607,7 +656,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p10" required>
-                    <option value="">Select Score</option><option value="4">4</option><option value="0">0</option>
+                    <option value="4" selected>4</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r10" placeholder="Remarks / মন্তব্য">
             </div>
@@ -620,7 +669,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p11" required>
-                    <option value="">Select Score</option><option value="5">5</option><option value="0">0</option>
+                    <option value="5" selected>5</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r11" placeholder="Remarks / মন্তব্য">
             </div>
@@ -633,7 +682,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p12" required>
-                    <option value="">Select Score</option><option value="7">7</option><option value="0">0</option>
+                    <option value="7" selected>7</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r12" placeholder="Remarks / মন্তব্য">
             </div>
@@ -646,7 +695,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p13" required>
-                    <option value="">Select Score</option><option value="7">7</option><option value="0">0</option>
+                    <option value="7" selected>7</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r13" placeholder="Remarks / মন্তব্য">
             </div>
@@ -659,7 +708,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p14" required>
-                    <option value="">Select Score</option><option value="9">9</option><option value="0">0</option>
+                    <option value="9" selected>9</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r14" placeholder="Remarks / মন্তব্য">
             </div>
@@ -672,7 +721,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p15" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r15" placeholder="Remarks / মন্তব্য">
             </div>
@@ -685,7 +734,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p16" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r16" placeholder="Remarks / মন্তব্য">
             </div>
@@ -698,7 +747,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p17" required>
-                    <option value="">Select Score</option><option value="4">4</option><option value="0">0</option>
+                    <option value="4" selected>4</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r17" placeholder="Remarks / মন্তব্য">
             </div>
@@ -711,7 +760,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p18" required>
-                    <option value="">Select Score</option><option value="4">4</option><option value="0">0</option>
+                    <option value="4" selected>4</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r18" placeholder="Remarks / মন্তব্য">
             </div>
@@ -724,7 +773,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p19" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r19" placeholder="Remarks / মন্তব্য">
             </div>
@@ -737,7 +786,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p20" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r20" placeholder="Remarks / মন্তব্য">
             </div>
@@ -750,7 +799,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p21" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r21" placeholder="Remarks / মন্তব্য">
             </div>
@@ -763,7 +812,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p22" required>
-                    <option value="">Select Score</option><option value="7">7</option><option value="0">0</option>
+                    <option value="7" selected>7</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r22" placeholder="Remarks / মন্তব্য">
             </div>
@@ -776,7 +825,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p23" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r23" placeholder="Remarks / মন্তব্য">
             </div>
@@ -789,7 +838,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p24" required>
-                    <option value="">Select Score</option><option value="3">3</option><option value="0">0</option>
+                    <option value="3" selected>3</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r24" placeholder="Remarks / মন্তব্য">
             </div>
@@ -802,7 +851,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p25" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r25" placeholder="Remarks / মন্তব্য">
             </div>
@@ -815,7 +864,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p26" required>
-                    <option value="">Select Score</option><option value="4">4</option><option value="0">0</option>
+                    <option value="4" selected>4</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r26" placeholder="Remarks / মন্তব্য">
             </div>
@@ -828,7 +877,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p27" required>
-                    <option value="">Select Score</option><option value="4">4</option><option value="0">0</option>
+                    <option value="4" selected>4</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r27" placeholder="Remarks / মন্তব্য">
             </div>
@@ -841,7 +890,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p28" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r28" placeholder="Remarks / মন্তব্য">
             </div>
@@ -854,7 +903,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p29" required>
-                    <option value="">Select Score</option><option value="2">2</option><option value="0">0</option>
+                    <option value="2" selected>2</option><option value="0">0</option>
                 </select>
                 <input type="text" name="r29" placeholder="Remarks / মন্তব্য">
             </div>
@@ -868,7 +917,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p30" required>
-                    <option value="">Select Score</option><option value="0">0</option><option value="FATAL">FATAL</option>
+                    <option value="0" selected>0</option><option value="FATAL">FATAL</option>
                 </select>
                 <input type="text" name="r30" placeholder="Remarks / মন্তব্য">
             </div>
@@ -881,7 +930,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p31" required>
-                    <option value="">Select Score</option><option value="0">0</option><option value="FATAL">FATAL</option>
+                    <option value="0" selected>0</option><option value="FATAL">FATAL</option>
                 </select>
                 <input type="text" name="r31" placeholder="Remarks / মন্তব্য">
             </div>
@@ -894,7 +943,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p32" required>
-                    <option value="">Select Score</option><option value="0">0</option><option value="FATAL">FATAL</option>
+                    <option value="0" selected>0</option><option value="FATAL">FATAL</option>
                 </select>
                 <input type="text" name="r32" placeholder="Remarks / মন্তব্য">
             </div>
@@ -907,7 +956,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p33" required>
-                    <option value="">Select Score</option><option value="0">0</option><option value="FATAL">FATAL</option>
+                    <option value="0" selected>0</option><option value="FATAL">FATAL</option>
                 </select>
                 <input type="text" name="r33" placeholder="Remarks / মন্তব্য">
             </div>
@@ -920,7 +969,7 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p34" required>
-                    <option value="">Select Score</option><option value="0">0</option><option value="FATAL">FATAL</option>
+                    <option value="0" selected>0</option><option value="FATAL">FATAL</option>
                 </select>
                 <input type="text" name="r34" placeholder="Remarks / মন্তব্য">
             </div>
@@ -933,10 +982,11 @@ input.locked-field[readonly]{background:transparent;border:none;box-shadow:none;
             </label>
             <div class="param-inputs">
                 <select name="p35" required>
-                    <option value="">Select Score</option><option value="0">0</option><option value="FATAL">FATAL</option>
+                    <option value="0" selected>0</option><option value="FATAL">FATAL</option>
                 </select>
                 <input type="text" name="r35" placeholder="Remarks / মন্তব্য">
             </div>
+        </div>
         </div>
         <!-- SECTION 3: SUMMARY -->
         <div class="section-title">SECTION 3: AUDIT SUMMARY / অডিট সামারি</div>
@@ -971,7 +1021,8 @@ function startAuditTimer() {
 function resetAuditTimer() {
     totalSeconds = 0;
     document.getElementById('auditTimer').textContent = "00:00";
-    startAuditTimer();
+    clearInterval(timerInterval);
+    timerInterval = null;
 }
 function updateLiveClock() {
     const now = new Date();
@@ -994,7 +1045,10 @@ function updateLiveClock() {
 document.addEventListener('DOMContentLoaded', () => {
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
-    startAuditTimer();
+    // যেকোনো অপশন সিলেক্ট করলে টাইমার শুরু হবে
+    document.getElementById('auditForm').addEventListener('change', function (e) {
+        if (e.target.tagName === 'SELECT' && !timerInterval) startAuditTimer();
+    });
 });
     // Live Score Calculation Engine
     function calculateLiveScore() {
@@ -1189,8 +1243,8 @@ function scrollToTop() {
 <div id="fcBox"></div>
 <script>
 (function () {
-    // TL-এর নাম এখানে লিখলে ফিল্ডটি অটো-ফিল ও লক হবে
-    var TL_NAME = "";
+    // TL-এর নাম
+    var TL_NAME = "Dipankar Mondal";
     var $ = function (id) { return document.getElementById(id); };
     var form = $('auditForm'), link = $('callLink'), dur = $('afDur'), token = 0;
     function setTl() { if (TL_NAME) { $('afTl').value = TL_NAME; $('afTl').readOnly = true; $('afTl').classList.add('locked-field'); } }
@@ -1250,7 +1304,9 @@ function scrollToTop() {
     }
     form.addEventListener('change', update);
     form.addEventListener('input', update);
-    form.addEventListener('reset', function () { setTimeout(function () { clearAuto(); setTl(); update(); }, 0); });
+    form.addEventListener('reset', function () { setTimeout(function () {
+        document.querySelectorAll('.parameter-row input').forEach(function (r) { r.required = false; });
+        clearAuto(); setTl(); calculateLiveScore(); update(); }, 0); });
 
     $('themeBtn').onclick = function () {
         var on = document.documentElement.classList.toggle('neon-on');
@@ -1263,6 +1319,29 @@ function scrollToTop() {
         document.querySelectorAll('.parameter-row').forEach(function (r) { r.classList.add('wait'); io.observe(r); });
     }
     setTl();
+    calculateLiveScore();
+    update();
+})();
+</script>
+<script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function refresh() {
+        var on = navigator.onLine, c = navigator.connection;
+        $('netBox').classList.toggle('offline', !on);
+        $('netState').textContent = on ? 'Portal Is Live' : 'Portal Is Offline';
+        $('netSpeed').textContent = !on ? 'No Internet Connection' : c && c.downlink ? 'Speed: ' + c.downlink.toFixed(1) + ' Mbps | Ping: ' + c.rtt + ' ms' : 'Connected';
+        if (!on) { $('netIp').textContent = 'IP: Unavailable'; return; }
+        fetch('https://api.ipify.org?format=json')
+            .then(function (r) { return r.json(); })
+            .then(function (d) { $('netIp').textContent = 'IP: ' + d.ip; })
+            .catch(function () { $('netIp').textContent = 'IP: Unavailable'; });
+    }
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', refresh);
+    if (navigator.connection) navigator.connection.addEventListener('change', refresh);
+    refresh();
+    setInterval(refresh, 60000);
 })();
 </script>
 </body>
